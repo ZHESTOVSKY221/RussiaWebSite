@@ -7,647 +7,590 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,600;14..32,700;14..32,800&display=swap" rel="stylesheet">
     <script src="https://api-maps.yandex.ru/2.1/?apikey=ваш_api_ключ&lang=ru_RU" type="text/javascript"></script>
     <style>
-        /* RESET & BASE */
-        *, *::before, *::after {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-
-        html {
-            overflow-x: hidden;
-            width: 100%;
-            -webkit-text-size-adjust: 100%;
-        }
-
-        body {
-            font-family: 'Inter', sans-serif;
-            background: #fefcf5;
-            color: #1e2a2e;
-            line-height: 1.5;
-            overflow-x: hidden;
-            width: 100%;
-            max-width: 100%;
-            position: relative;
-        }
+        *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+        html { overflow-x: hidden; width: 100%; -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+        body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--ink); line-height: 1.5; overflow-x: hidden; width: 100%; max-width: 100%; position: relative; }
+        ::selection { background: rgba(201, 160, 61, 0.35); color: var(--ink); }
+        a:focus-visible, button:focus-visible { outline: 2px solid var(--russian-blue); outline-offset: 3px; border-radius: 4px; }
 
         :root {
             --russian-gold: #c9a03d;
             --russian-red: #b22234;
-            --soft-gray: #eef2f0;
+            --russian-blue: #0039a6;
+            --bg: #fbf7ee;
+            --bg-soft: #f3ecdc;
+            --bg-warm: #fffdf8;
+            --surface: #ffffff;
+            --ink: #1c2a2f;
+            --ink-soft: #3c4f52;
+            --ink-muted: #6d7b7e;
+            --blue-ink: #0d3a5c;
+            --line: #e6dcc8;
+            --line-soft: #f0e9db;
+            --gold-dark: #9b6d2c;
+            --gold-light: #e8cf8b;
+            --red-dark: #8b1a2a;
+            --blue-dark: #002a7a;
+            --shadow-xs: 0 2px 10px rgba(72, 54, 28, 0.06);
+            --shadow-sm: 0 8px 22px rgba(72, 54, 28, 0.08);
+            --shadow-md: 0 16px 36px rgba(72, 54, 28, 0.13);
+            --shadow-lg: 0 24px 54px rgba(72, 54, 28, 0.18);
+            --grad-brand: linear-gradient(135deg, var(--russian-red) 30%, var(--russian-gold) 80%);
+            --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+            --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
         }
 
-        .container {
-            max-width: 1280px;
-            margin: 0 auto;
-            padding: 0 20px;
-            width: 100%;
-        }
+        .container { max-width: 1280px; margin: 0 auto; padding: 0 20px; width: 100%; }
 
-        /* HEADER - статичное адаптивное меню */
-        .navbar {
-            position: fixed;
-            top: 0;
-            left: 0;
-            background: rgba(255, 252, 240, 0.7);
-            backdrop-filter: blur(10px);
-            z-index: 100;
-            border-bottom: 1px solid rgba(201, 160, 61, 0.2);
-            padding: 12px 0;
-            width: 100%;
-        }
+        @keyframes fadeInUp { from { opacity: 0; transform: translateY(36px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes fadeInLeft { from { opacity: 0; transform: translateX(-40px); } to { opacity: 1; transform: translateX(0); } }
+        @keyframes fadeInRight { from { opacity: 0; transform: translateX(40px); } to { opacity: 1; transform: translateX(0); } }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes zoomInModal { from { opacity: 0; transform: scale(0.82); } to { opacity: 1; transform: scale(1); } }
+        @keyframes zoomOutModal { from { opacity: 1; transform: scale(1); } to { opacity: 0; transform: scale(0.88); } }
+        @keyframes pulseGlow { 0%, 100% { box-shadow: 0 0 0 0 rgba(178, 34, 52, 0.5); } 50% { box-shadow: 0 0 0 12px rgba(178, 34, 52, 0); } }
+        @keyframes floatY { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+        @keyframes floatSoft { 0%, 100% { transform: translate(0, 0) scale(1); } 50% { transform: translate(12px, -18px) scale(1.05); } }
+        @keyframes shimmer { 0% { background-position: -200% center; } 100% { background-position: 200% center; } }
+        @keyframes lineGrow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+        @keyframes rotateSymbol { 0% { transform: rotate(0deg); } 25% { transform: rotate(8deg); } 75% { transform: rotate(-8deg); } 100% { transform: rotate(0deg); } }
+        @keyframes markerPulse { 0% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.35); opacity: 0.6; } 100% { transform: scale(1); opacity: 1; } }
+        @keyframes ripple { from { transform: scale(0); opacity: 0.55; } to { transform: scale(2.6); opacity: 0; } }
+        @keyframes bounceArrow { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
+        @keyframes loaderBar { 0% { transform: translateX(-100%); } 100% { transform: translateX(100%); } }
+        @keyframes logoPop { 0% { opacity: 0; transform: scale(0.7) rotate(-8deg); } 60% { opacity: 1; transform: scale(1.08) rotate(2deg); } 100% { opacity: 1; transform: scale(1) rotate(0); } }
+        @keyframes dotBlink { 0%, 100% { opacity: 0.4; } 50% { opacity: 1; } }
+        @keyframes caretBlink { 0%, 49% { border-color: var(--russian-red); } 50%, 100% { border-color: transparent; } }
+        @keyframes marqueeScroll { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+        @keyframes tricolorShift { 0% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } 100% { background-position: 0% 50%; } }
+        @keyframes ringRotate { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+        @keyframes badgePulse { 0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(178,34,52,0.45); } 50% { transform: scale(1.05); box-shadow: 0 0 0 14px rgba(178,34,52,0); } }
+        @keyframes confettiFall { 0% { transform: translate3d(0, -20px, 0) rotate(0deg); opacity: 0; } 10% { opacity: 1; } 90% { opacity: 1; } 100% { transform: translate3d(var(--dx, 0), 240px, 0) rotate(var(--rot, 360deg)); opacity: 0; } }
+        @keyframes calendarSwing { 0%, 100% { transform: rotate(-2deg); } 50% { transform: rotate(2deg); } }
+        @keyframes glowText { 0%, 100% { text-shadow: 0 0 0 rgba(201,160,61,0); } 50% { text-shadow: 0 0 18px rgba(201,160,61,0.45); } }
+        @keyframes preloaderPhotoIn { from { opacity: 0; transform: translateY(-18px) scale(0.94); } to { opacity: 1; transform: translateY(0) scale(1); } }
+        @keyframes preloaderPhotoFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
 
-        .nav-flex {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            flex-wrap: wrap;
-            gap: 12px;
-        }
+        /* ПРЕЛОАДЕР */
+        .preloader { position: fixed; inset: 0; background: var(--bg); z-index: 9999; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; padding: 20px; transition: opacity 0.8s ease 0.2s, visibility 0.8s 0.2s; }
+        .preloader.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+        .preloader-photo { width: min(720px, 92vw); border-radius: 18px; overflow: hidden; box-shadow: var(--shadow-md); animation: preloaderPhotoIn 1.4s var(--ease-out) both; }
+        .preloader-photo img { display: block; width: 100%; height: auto; aspect-ratio: 2 / 1; object-fit: cover; animation: preloaderPhotoFloat 7s ease-in-out 1.8s infinite; }
+        .preloader-logo { font-size: 1.6rem; font-weight: 800; background: var(--grad-brand); background-clip: text; -webkit-background-clip: text; color: transparent; animation: logoPop 1.2s var(--ease-spring) 0.45s both; text-align: center; }
+        .preloader-bar { width: 160px; height: 3px; background: var(--line); border-radius: 4px; overflow: hidden; position: relative; }
+        .preloader-bar::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, transparent, var(--russian-red), var(--russian-gold), transparent); animation: loaderBar 1.6s linear infinite; }
+        .preloader-dots { display: flex; gap: 6px; }
+        .preloader-dots span { width: 7px; height: 7px; border-radius: 50%; background: var(--russian-red); animation: dotBlink 1.6s ease-in-out infinite; }
+        .preloader-dots span:nth-child(2) { animation-delay: 0.2s; background: var(--russian-gold); }
+        .preloader-dots span:nth-child(3) { animation-delay: 0.4s; }
 
-        .logo {
-            font-size: 1.3rem;
-            font-weight: 700;
-            background: linear-gradient(135deg, #b22234 30%, #c9a03d 80%);
-            background-clip: text;
-            -webkit-background-clip: text;
-            color: transparent;
-            white-space: nowrap;
-        }
+        .read-progress { position: fixed; top: 0; left: 0; height: 3px; width: 100%; transform: scaleX(0); transform-origin: left; background: linear-gradient(90deg, var(--russian-red), var(--russian-gold)); z-index: 1001; pointer-events: none; }
 
-        .nav-links {
-            display: flex;
-            gap: 0.8rem;
-            list-style: none;
-            flex-wrap: wrap;
+        .reveal, .reveal-left, .reveal-right, .reveal-scale { opacity: 0; transition: opacity 0.7s ease, transform 0.7s var(--ease-out); }
+        .reveal { transform: translateY(36px); }
+        .reveal-left { transform: translateX(-46px); }
+        .reveal-right { transform: translateX(46px); }
+        .reveal-scale { transform: scale(0.9); }
+        .reveal.revealed, .reveal-left.revealed, .reveal-right.revealed, .reveal-scale.revealed { opacity: 1; transform: none; }
+
+        /* НАВБАР */
+        .navbar { position: fixed; top: 0; left: 0; background: rgba(251, 247, 238, 0.72); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); z-index: 100; border-bottom: 1px solid rgba(201, 160, 61, 0.22); padding: 12px 0; width: 100%; transition: padding 0.3s ease, background 0.3s ease, box-shadow 0.3s ease; }
+        .navbar.scrolled { padding: 7px 0; background: rgba(251, 247, 238, 0.96); box-shadow: 0 4px 20px rgba(72, 54, 28, 0.07); }
+        .nav-flex { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
+        .logo { font-size: 1.3rem; font-weight: 700; background: var(--grad-brand); background-size: 200% auto; background-clip: text; -webkit-background-clip: text; color: transparent; white-space: nowrap; transition: transform 0.3s ease; }
+        .logo:hover { animation: shimmer 1.6s linear infinite; transform: scale(1.03); }
+        .nav-links { display: flex; gap: 0.8rem; list-style: none; flex-wrap: wrap; }
+        .nav-links a { text-decoration: none; font-weight: 500; color: var(--ink); font-size: 0.85rem; white-space: nowrap; padding: 4px 0; position: relative; display: inline-block; transition: color 0.2s; }
+        .nav-links a::after { content: ""; position: absolute; left: 0; bottom: 0; width: 100%; height: 2px; background: var(--russian-gold); transform: scaleX(0); transform-origin: left; transition: transform 0.25s var(--ease-out); }
+        .nav-links a:hover { color: var(--russian-red); }
+        .nav-links a:hover::after { transform: scaleX(1); }
+        .nav-links a.active { color: var(--russian-red); }
+        .nav-links a.active::after { transform: scaleX(1); }
+        .nav-links a.nav-holiday { color: var(--russian-red); }
+        .nav-links a.nav-holiday::after { background: linear-gradient(90deg, var(--russian-red), var(--russian-gold)); }
+
+        /* КНОПКА АДМИН В НАВБАРЕ */
+        .nav-admin-btn {
+            background: linear-gradient(135deg, var(--russian-blue), var(--russian-red));
+            color: #fff !important;
+            padding: 6px 14px !important;
+            border-radius: 20px;
+            font-weight: 600 !important;
+            font-size: 0.8rem !important;
+            border: none;
+            cursor: pointer;
+            transition: transform 0.25s var(--ease-spring), box-shadow 0.25s ease;
+            font-family: inherit;
         }
-        
-        .nav-links a {
-            text-decoration: none;
-            font-weight: 500;
-            color: #1e2a2e;
-            transition: color 0.2s;
-            font-size: 0.85rem;
-            white-space: nowrap;
-            padding: 4px 0;
-        }
-        
-        .nav-links a:hover {
-            color: var(--russian-red);
-            border-bottom: 2px solid var(--russian-gold);
-        }
+        .nav-admin-btn:hover { transform: translateY(-2px) scale(1.05); box-shadow: 0 8px 20px rgba(0, 57, 166, 0.35); }
+        .nav-admin-btn::after { display: none !important; }
 
         /* HERO */
-        .hero {
-            background: linear-gradient(112deg, #f4efe1 0%, #e9e0cd 100%);
-            padding: 50px 0 60px;
-            height: 100vh;
-        }
+        .hero { background: linear-gradient(90deg, #ffffff 0 33.33%, var(--russian-blue) 33.33% 66.66%, var(--russian-red) 66.66%) top / 100% 4px no-repeat, radial-gradient(rgba(155, 109, 44, 0.07) 1px, transparent 1px) 0 0 / 22px 22px, linear-gradient(112deg, #f8f2e4 0%, #ece1cb 100%); margin-top: 54px; padding: 50px 0 60px; position: relative; overflow: hidden; }
+        .hero::before, .hero::after { content: ""; position: absolute; border-radius: 50%; pointer-events: none; }
+        .hero::before { top: -30%; right: -10%; width: 500px; height: 500px; background: radial-gradient(circle, rgba(201, 160, 61, 0.18), transparent 70%); transform: translate3d(calc(var(--px, 0) * 12px), calc(var(--py, 0) * 12px), 0); }
+        .hero::after { bottom: -25%; left: -10%; width: 400px; height: 400px; background: radial-gradient(circle, rgba(178, 34, 52, 0.10), transparent 70%); transform: translate3d(calc(var(--px, 0) * -8px), calc(var(--py, 0) * -8px), 0); }
+        body.site-ready .hero::before { animation: floatSoft 9s ease-in-out infinite; }
+        body.site-ready .hero::after { animation: floatSoft 11s ease-in-out infinite reverse; }
+        .hero-grid { display: flex; align-items: center; gap: 30px; justify-content: space-between; position: relative; z-index: 1; }
+        .hero-text { width: 50%; margin: 25px; }
+        .hero-badge { background: rgba(201, 160, 61, 0.16); color: var(--gold-dark); display: inline-block; padding: 4px 12px; border-radius: 40px; font-size: 0.7rem; font-weight: 600; margin-bottom: 1rem; transition: transform 0.25s var(--ease-spring), background 0.25s; }
+        body.site-ready .hero-badge { animation: fadeInLeft 0.8s ease 0.1s both; }
+        .hero-badge:hover { transform: translateY(-2px) scale(1.04); background: rgba(201, 160, 61, 0.28); }
+        .hero-text h1 { font-size: 2.2rem; font-weight: 800; line-height: 1.2; margin-bottom: 1rem; color: var(--ink); }
+        body.site-ready .hero-text h1 { animation: fadeInLeft 0.9s ease 0.2s both; }
+        .hero-text p { font-size: 0.95rem; color: var(--ink-soft); margin-bottom: 1.5rem; min-height: 2.8em; }
+        .type-caret { display: inline-block; width: 1px; height: 1.05em; margin-left: 2px; vertical-align: text-bottom; border-right: 2px solid var(--russian-red); animation: caretBlink 1s step-end infinite; }
+        .btn-group { display: flex; gap: 12px; flex-wrap: wrap; }
+        body.site-ready .btn-group { animation: fadeInLeft 0.9s ease 0.5s both; }
+        .btn-primary, .btn-outline { padding: 8px 20px; border-radius: 40px; font-weight: 600; font-size: 0.85rem; cursor: pointer; transition: transform 0.25s var(--ease-spring), background 0.25s, box-shadow 0.25s; text-decoration: none; display: inline-block; position: relative; overflow: hidden; -webkit-tap-highlight-color: transparent; }
+        .btn-primary::before, .btn-outline::before { content: ""; position: absolute; top: 0; left: -100%; width: 100%; height: 100%; background: linear-gradient(90deg, transparent, rgba(255,255,255,0.35), transparent); transition: left 0.55s ease; }
+        .btn-primary:hover::before, .btn-outline:hover::before { left: 100%; }
+        .btn-primary { background: var(--russian-red); color: white; border: none; }
+        body.site-ready .btn-primary { animation: pulseGlow 2.6s ease-in-out 1.4s infinite; }
+        .btn-primary:hover { background: var(--red-dark); transform: translateY(-2px) scale(1.03); box-shadow: 0 10px 24px rgba(178, 34, 52, 0.3); }
+        .btn-outline { background: transparent; border: 1.5px solid var(--russian-red); color: var(--russian-red); }
+        .btn-outline:hover { background: rgba(178, 34, 52, 0.07); transform: translateY(-2px) scale(1.03); box-shadow: 0 10px 24px rgba(178, 34, 52, 0.15); }
+        .ripple { position: absolute; border-radius: 50%; background: rgba(255,255,255,0.55); pointer-events: none; transform: scale(0); animation: ripple 0.6s ease-out forwards; }
+        .btn-outline .ripple { background: rgba(178,34,52,0.25); }
+        .hero-visual img { height: auto; border-radius: 24px; display: block; margin: 30px auto; border: 6px solid rgba(255, 253, 248, 0.9); box-shadow: var(--shadow-md); transition: transform 0.4s var(--ease-out), box-shadow 0.4s ease; transform: translate3d(calc(var(--px, 0) * -6px), calc(var(--py, 0) * -6px), 0); }
+        body.site-ready .hero-visual img { animation: fadeInRight 1s ease 0.3s both, floatY 6s ease-in-out 1.5s infinite; }
+        .hero-visual img:hover { box-shadow: var(--shadow-lg); }
+        body:not(.site-ready) .hero-badge, body:not(.site-ready) .hero-text h1, body:not(.site-ready) .btn-group, body:not(.site-ready) .hero-visual img, body:not(.site-ready) .map-legend { opacity: 0; }
 
-        .hero-grid {
-            display: flex;
-            align-items: center;
-            gap: 30px;
-            justify-content: space-between;
-            height: 100%;
-        }
+        /* БЕГУЩАЯ СТРОКА */
+        .marquee { background: linear-gradient(90deg, var(--blue-dark), var(--russian-blue) 45%, var(--blue-dark)); overflow: hidden; padding: 13px 0; position: relative; border-top: 3px solid var(--russian-gold); border-bottom: 3px solid var(--russian-red); }
+        .marquee-track { display: flex; width: max-content; animation: marqueeScroll 45s linear infinite; }
+        .marquee:hover .marquee-track { animation-play-state: paused; }
+        .marquee-group { display: flex; align-items: center; gap: 30px; padding-right: 30px; }
+        .marquee span { color: #f5f2e8; font-size: 0.78rem; font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase; white-space: nowrap; }
+        .marquee i { font-style: normal; font-size: 0.65rem; color: var(--gold-light); }
 
-        .hero-text {
-            width: 50%;
-        }
-
-        .hero-badge {
-            background: #c9a03d20;
-            color: #9b6d2c;
-            display: inline-block;
-            padding: 4px 12px;
-            border-radius: 40px;
-            font-size: 0.7rem;
-            font-weight: 600;
-            margin-bottom: 1rem;
-        }
-
-        .hero-text h1 {
-            font-size: 2.2rem;
-            font-weight: 800;
-            line-height: 1.2;
-            margin-bottom: 1rem;
-            color: #2c3e2f;
-        }
-
-        .hero-text p {
-            font-size: 0.95rem;
-            color: #2d3e40;
-            margin-bottom: 1.5rem;
-        }
-
-        .btn-group {
-            display: flex;
-            gap: 12px;
-            flex-wrap: wrap;
-        }
-
-        .btn-primary, .btn-outline {
-            padding: 8px 20px;
-            border-radius: 40px;
-            font-weight: 600;
-            font-size: 0.85rem;
-            cursor: pointer;
-            transition: 0.2s;
-            text-decoration: none;
-            display: inline-block;
-        }
-
-        .btn-primary {
-            background: #b22234;
-            color: white;
-            border: none;
-        }
-        .btn-primary:hover { background: #8b1a2a; transform: translateY(-1px); }
-
-        .btn-outline {
-            background: transparent;
-            border: 1.5px solid #b22234;
-            color: #b22234;
-        }
-        .btn-outline:hover { background: #b2223410; transform: translateY(-1px); }
-
-        .hero-visual img {
-            height: auto;
-            border-radius: 20px;
-            display: block;
-            margin: 0 auto;
-        }
-
-        /* секции */
-        section {
-            padding: 50px 0;
-            width: 100%;
-        }
-
-        .section-title {
-            font-size: 1.8rem;
-            font-weight: 700;
-            margin-bottom: 35px;
-            text-align: center;
-            width: 100%;
-        }
-        .section-title:after {
-            content: "";
-            display: block;
-            width: 60px;
-            height: 3px;
-            background: var(--russian-gold);
-            margin: 12px auto 0;
-            border-radius: 4px;
-        }
+        /* СЕКЦИИ */
+        section { padding: 50px 0; width: 100%; }
+        .section-title { font-size: 1.8rem; font-weight: 700; margin-bottom: 35px; text-align: center; width: 100%; position: relative; }
+        .section-title:after { content: ""; display: block; width: 60px; height: 3px; background: var(--russian-gold); margin: 12px auto 0; border-radius: 4px; transform-origin: center; }
+        .section-title.revealed:after { animation: lineGrow 0.7s var(--ease-out) 0.2s both; }
+        .section-title.title-tricolor { background: linear-gradient(90deg, #fff 0%, #fff 30%, #0039a6 30%, #0039a6 65%, #b22234 65%, #b22234 100%); background-size: 300% auto; background-clip: text; -webkit-background-clip: text; color: transparent; }
+        body.site-ready .section-title.title-tricolor { animation: tricolorShift 6s ease-in-out infinite; }
 
         /* КАРТА */
-        .map-container {
-            background: #ece3d8;
-            border-radius: 28px;
-            padding: 12px;
-        }
-        #russia-map {
-            height: 380px;
-            width: 100%;
-            border-radius: 20px;
-            z-index: 1;
-        }
-        .map-legend {
-            display: flex;
-            justify-content: center;
-            gap: 15px;
-            margin-top: 14px;
-            flex-wrap: wrap;
-            font-size: 0.7rem;
-            background: #ffffffcc;
-            padding: 6px 14px;
-            border-radius: 40px;
-            width: fit-content;
-            margin-left: auto;
-            margin-right: auto;
-        }
-        .legend-dot {
-            display: inline-block;
-            width: 10px;
-            height: 10px;
-            background: #b22234;
-            border-radius: 50%;
-            margin-right: 4px;
-        }
+        .map-container { background: var(--bg-soft); border-radius: 28px; padding: 12px; transition: box-shadow 0.3s ease, transform 0.3s ease; }
+        .map-container:hover { box-shadow: var(--shadow-md); transform: translateY(-2px); }
+        #russia-map { height: 380px; width: 100%; border-radius: 20px; z-index: 1; opacity: 0; transition: opacity 0.8s ease; }
+        #russia-map.loaded { opacity: 1; }
+        .map-legend { display: flex; justify-content: center; gap: 15px; margin-top: 14px; flex-wrap: wrap; font-size: 0.7rem; background: rgba(255, 255, 255, 0.8); padding: 6px 14px; border-radius: 40px; width: fit-content; margin-left: auto; margin-right: auto; }
+        .legend-dot { display: inline-block; width: 10px; height: 10px; background: var(--russian-red); border-radius: 50%; margin-right: 4px; }
 
         /* КАРТОЧКИ */
-        .cards-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-            gap: 20px;
-        }
-
-        .region-card, .city-card {
-            background: white;
-            border-radius: 20px;
-            overflow: hidden;
-            box-shadow: 0 8px 20px rgba(0,0,0,0.05);
-            transition: all 0.25s ease;
-            border: 1px solid #ede6d9;
-            cursor: pointer;
-        }
-        .region-card:hover, .city-card:hover {
-            transform: translateY(-5px);
-            box-shadow: 0 15px 25px rgba(0,0,0,0.1);
-        }
-
-        .img-wrapper {
-            overflow: hidden;
-            height: 180px;
-        }
-        .card-img-fixed, .city-card img {
-            width: 100%;
-            height: 180px;
-            object-fit: cover;
-            display: block;
-            transition: transform 0.3s;
-        }
-        .region-card:hover .card-img-fixed, .city-card:hover img {
-            transform: scale(1.04);
-        }
-
-        .card-content, .city-info {
-            padding: 16px;
-        }
-        .card-content h3, .city-info h4 {
-            font-size: 1.3rem;
-            margin-bottom: 6px;
-            color: #0b3b5e;
-        }
-        .card-content p, .city-info p {
-            font-size: 0.85rem;
-            color: #4a5b5e;
-            margin-bottom: 12px;
-        }
-        .tag {
-            background: #f0e9db;
-            padding: 4px 10px;
-            border-radius: 20px;
-            font-size: 0.7rem;
-            display: inline-block;
-        }
+        .cards-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 20px; }
+        .region-card, .city-card { background: var(--surface); border-radius: 20px; overflow: hidden; box-shadow: var(--shadow-sm); transition: transform 0.35s var(--ease-out), box-shadow 0.35s ease, border-color 0.35s ease; border: 1px solid var(--line-soft); cursor: pointer; opacity: 0; transform: translateY(34px); }
+        .region-card.revealed, .city-card.revealed { opacity: 1; transform: translateY(0); transition: opacity 0.6s ease, transform 0.6s var(--ease-out), box-shadow 0.3s ease, border-color 0.3s ease; }
+        .region-card:hover, .city-card:hover { box-shadow: var(--shadow-md); border-color: var(--gold-light); }
+        .img-wrapper { overflow: hidden; height: 180px; }
+        .card-img-fixed, .city-card img { width: 100%; height: 180px; object-fit: cover; display: block; transition: transform 0.5s var(--ease-out), filter 0.4s ease; }
+        .region-card:hover .card-img-fixed, .city-card:hover img { transform: scale(1.08) rotate(0.6deg); filter: brightness(1.05) saturate(1.08); }
+        .card-content, .city-info { padding: 16px; }
+        .card-content h3, .city-info h4 { font-size: 1.3rem; margin-bottom: 6px; color: var(--blue-ink); transition: color 0.25s ease; }
+        .region-card:hover .card-content h3, .city-card:hover .city-info h4 { color: var(--russian-red); }
+        .card-content p, .city-info p { font-size: 0.85rem; color: var(--ink-soft); margin-bottom: 12px; }
+        .tag { background: var(--line-soft); padding: 4px 10px; border-radius: 20px; font-size: 0.7rem; display: inline-block; transition: background 0.25s ease, transform 0.25s var(--ease-spring); }
+        .region-card:hover .tag { background: #ece1cc; }
+        .region-card:hover .tag:hover { transform: translateY(-2px) scale(1.06); }
 
         /* КУЛЬТУРА */
-        .culture-flex {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 25px;
-            align-items: center;
-        }
-        .culture-text {
-            flex: 1;
-            min-width: 240px;
-        }
-        .culture-text h3 {
-            font-size: 1.6rem;
-            margin-bottom: 12px;
-        }
-        .culture-list li {
-            margin-bottom: 10px;
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            font-size: 0.9rem;
-        }
-        .culture-media {
-            flex: 1;
-            background: #d9cfb5;
-            border-radius: 24px;
-            padding: 20px;
-            text-align: center;
-        }
-        .ballet-symbol {
-            font-size: 3.5rem;
-        }
+        .culture-flex { display: flex; flex-wrap: wrap; gap: 25px; align-items: center; }
+        .culture-text { flex: 1; min-width: 240px; }
+        .culture-text h3 { font-size: 1.6rem; margin-bottom: 12px; }
+        .culture-list li { margin-bottom: 10px; display: flex; align-items: center; gap: 10px; font-size: 0.9rem; transition: transform 0.25s var(--ease-out), color 0.25s; }
+        .culture-list li:hover { transform: translateX(6px); color: var(--russian-red); }
+        .culture-list li span { display: inline-block; transition: transform 0.3s var(--ease-spring); }
+        .culture-list li:hover span { transform: scale(1.25) rotate(-8deg); }
+        .culture-media { flex: 1; background: linear-gradient(155deg, #f2e8d2, #ddcfae); border-radius: 24px; padding: 20px; text-align: center; transition: box-shadow 0.35s ease, transform 0.35s var(--ease-out); }
+        .culture-media:hover { transform: translateY(-4px) scale(1.01); box-shadow: var(--shadow-md); }
+        .ballet-symbol { font-size: 3.5rem; display: inline-block; }
+        body.site-ready .ballet-symbol { animation: rotateSymbol 4s ease-in-out infinite; }
+
+        /* ПРАЗДНИК */
+        .holiday-section { background: radial-gradient(circle at 15% 20%, rgba(0, 57, 166, 0.07), transparent 45%), radial-gradient(circle at 85% 80%, rgba(178, 34, 52, 0.08), transparent 45%), linear-gradient(150deg, #fffdf8, #f3f6fd 45%, #fdf6f4); position: relative; overflow: hidden; }
+        .holiday-ribbon { position: absolute; top: 0; left: 0; width: 100%; height: 6px; background: linear-gradient(90deg, #ffffff 0%, #ffffff 33%, #0039a6 33%, #0039a6 66%, #b22234 66%, #b22234 100%); background-size: 200% auto; }
+        body.site-ready .holiday-ribbon { animation: tricolorShift 8s ease-in-out infinite; }
+        .holiday-wrap { display: flex; flex-wrap: wrap; align-items: center; gap: 40px; position: relative; z-index: 1; }
+        .holiday-date-block { flex: 0 0 auto; display: flex; flex-direction: column; align-items: center; gap: 16px; }
+        .holiday-badge { position: relative; width: 170px; height: 170px; border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center; background: linear-gradient(145deg, #ffffff, #f0f4ff); box-shadow: 0 16px 40px rgba(0, 57, 166, 0.18); }
+        body.site-ready .holiday-badge { animation: badgePulse 3.4s ease-in-out infinite; }
+        .holiday-badge::before { content: ""; position: absolute; inset: -8px; border-radius: 50%; background: conic-gradient(var(--russian-red), var(--russian-gold), var(--russian-blue), var(--russian-gold), var(--russian-red)); z-index: -1; }
+        body.site-ready .holiday-badge::before { animation: ringRotate 8s linear infinite; }
+        .holiday-badge::after { content: ""; position: absolute; inset: -3px; border-radius: 50%; background: var(--bg-warm); z-index: -1; }
+        .holiday-badge .big-num { font-size: 3.6rem; font-weight: 800; line-height: 1; background: linear-gradient(135deg, #b22234 20%, #0039a6 80%); background-clip: text; -webkit-background-clip: text; color: transparent; }
+        .holiday-badge .big-month { font-size: 0.85rem; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--russian-blue); }
+        .holiday-calendar { background: var(--surface); border-radius: 10px; border-top: 6px solid var(--russian-red); padding: 10px 18px 12px; box-shadow: var(--shadow-sm); text-align: center; position: relative; }
+        body.site-ready .holiday-calendar { animation: calendarSwing 4s ease-in-out infinite; }
+        .holiday-calendar::before, .holiday-calendar::after { content: ""; position: absolute; top: -10px; width: 9px; height: 16px; background: var(--russian-gold); border-radius: 3px; }
+        .holiday-calendar::before { left: 14px; }
+        .holiday-calendar::after { right: 14px; }
+        .holiday-calendar .cal-day { font-size: 1.6rem; font-weight: 800; color: var(--russian-red); line-height: 1.1; }
+        .holiday-calendar .cal-month { font-size: 0.7rem; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-muted); }
+        .holiday-text { flex: 1; min-width: 280px; }
+        .holiday-text h2 { font-size: 1.9rem; font-weight: 800; line-height: 1.2; margin-bottom: 14px; color: var(--blue-ink); }
+        .holiday-text .holiday-lead { font-size: 0.95rem; color: var(--ink-soft); margin-bottom: 22px; }
+        .holiday-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 22px; }
+        .holiday-fact { background: rgba(255, 255, 255, 0.9); border: 1px solid var(--line-soft); border-radius: 16px; padding: 12px 14px; transition: transform 0.3s var(--ease-spring), box-shadow 0.3s ease, border-color 0.3s ease; opacity: 0; transform: translateY(20px); }
+        .holiday-fact.revealed { opacity: 1; transform: translateY(0); }
+        .holiday-fact:hover { transform: translateY(-4px) scale(1.02); box-shadow: 0 10px 24px rgba(0, 57, 166, 0.12); border-color: var(--russian-gold); }
+        .holiday-fact .hf-icon { font-size: 1.3rem; display: inline-block; margin-bottom: 4px; }
+        .holiday-fact strong { display: block; font-size: 0.95rem; color: var(--blue-ink); margin-bottom: 2px; }
+        .holiday-fact span { font-size: 0.75rem; color: var(--ink-muted); }
+        .holiday-actions { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; margin-top: 20px; }
+        .holiday-actions .btn-primary { background: linear-gradient(135deg, var(--russian-blue), var(--russian-red)); }
 
         /* ФАКТЫ */
-        .facts-grid {
-            display: flex;
-            flex-wrap: wrap;
-            justify-content: center;
-            gap: 15px;
-        }
-        .fact-item {
-            background: white;
-            padding: 16px 14px;
-            border-radius: 30px;
-            min-width: 130px;
-            text-align: center;
-            border: 1px solid #e2d6c2;
-        }
-        .fact-number {
-            font-size: 2rem;
-            font-weight: 800;
-            color: #b22234;
-        }
-        .fact-item p {
-            font-size: 0.8rem;
-        }
-        .quote-block {
-            background: #0b3b5e;
-            color: white;
-            padding: 30px 16px;
-            border-radius: 32px;
-            margin-top: 20px;
-            text-align: center;
-        }
-        .quote-block p {
-            font-size: 1.1rem;
-            font-style: italic;
-        }
-        .quote-author {
-            margin-top: 12px;
-            font-size: 0.8rem;
-            opacity: 0.8;
-        }
+        .facts-grid { display: flex; flex-wrap: wrap; justify-content: center; gap: 15px; }
+        .fact-item { background: var(--surface); padding: 16px 14px; border-radius: 30px; min-width: 130px; text-align: center; border: 1px solid var(--line); box-shadow: var(--shadow-xs); transition: transform 0.35s var(--ease-out), box-shadow 0.35s ease, border-color 0.35s ease; opacity: 0; transform: translateY(30px); }
+        .fact-item.revealed { opacity: 1; transform: translateY(0); }
+        .fact-item:hover { transform: translateY(-6px) scale(1.04); box-shadow: 0 16px 32px rgba(178, 34, 52, 0.14); border-color: #d4b98a; }
+        .fact-number { font-size: 2rem; font-weight: 800; color: var(--russian-red); transition: transform 0.3s var(--ease-spring); }
+        .fact-item:hover .fact-number { transform: scale(1.12); }
+        .fact-item p { font-size: 0.8rem; }
+        .fact-item small { font-size: 0.7rem; color: var(--ink-muted); display: block; margin-top: 2px; }
+        .quote-block { background: linear-gradient(140deg, #0e3358, #092441); color: white; padding: 30px 16px; border-radius: 32px; margin-top: 20px; text-align: center; transition: transform 0.35s var(--ease-out), box-shadow 0.35s ease; opacity: 0; transform: translateY(30px); }
+        .quote-block.revealed { opacity: 1; transform: translateY(0); }
+        .quote-block:hover { box-shadow: 0 16px 36px rgba(11, 59, 94, 0.3); }
+        .quote-block p { font-size: 1.1rem; font-style: italic; }
+        .quote-author { margin-top: 12px; font-size: 0.8rem; opacity: 0.8; }
 
-        /* МОДАЛКА */
-        .modal {
+        /* МОДАЛКА ФОТО */
+        .modal { display: none; position: fixed; z-index: 1000; left: 0; top: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.92); justify-content: center; align-items: center; opacity: 0; transition: opacity 0.3s ease; }
+        .modal.active { display: flex; opacity: 1; }
+        .modal.closing { opacity: 0; }
+        .modal-content { max-width: 90vw; max-height: 90vh; position: relative; animation: zoomInModal 0.4s var(--ease-spring) both; }
+        .modal.closing .modal-content { animation: zoomOutModal 0.3s ease both; }
+        .modal-content img { max-width: 100%; max-height: 80vh; border-radius: 16px; border: 2px solid var(--russian-gold); box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5); }
+        .modal-caption { text-align: center; color: white; margin-top: 10px; font-size: 0.9rem; }
+        .close-modal { position: absolute; top: -35px; right: -10px; background: var(--russian-red); color: white; width: 34px; height: 34px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 22px; cursor: pointer; border: none; transition: transform 0.3s var(--ease-spring), background 0.25s ease; }
+        .close-modal:hover { transform: rotate(90deg) scale(1.12); background: var(--red-dark); }
+
+        /* ============ МОДАЛКА ВХОДА В АДМИНКУ ============ */
+        .admin-login-modal {
             display: none;
             position: fixed;
-            z-index: 1000;
-            left: 0;
-            top: 0;
-            width: 100%;
-            height: 100%;
-            background: rgba(0,0,0,0.92);
-            justify-content: center;
-            align-items: center;
-        }
-        .modal.active { display: flex; }
-        .modal-content {
-            max-width: 90vw;
-            max-height: 90vh;
-            position: relative;
-        }
-        .modal-content img {
-            max-width: 100%;
-            max-height: 80vh;
-            border-radius: 16px;
-            border: 2px solid #c9a03d;
-        }
-        .modal-caption {
-            text-align: center;
-            color: white;
-            margin-top: 10px;
-            font-size: 0.9rem;
-        }
-        .close-modal {
-            position: absolute;
-            top: -35px;
-            right: -10px;
-            background: #b22234;
-            color: white;
-            width: 34px;
-            height: 34px;
-            border-radius: 50%;
-            display: flex;
+            inset: 0;
+            background: rgba(20, 15, 8, 0.78);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            z-index: 1500;
             align-items: center;
             justify-content: center;
-            font-size: 22px;
-            cursor: pointer;
-            border: none;
-        }
-
-        /* ФУТЕР */
-        footer {
-            background: #1a2c28;
-            color: #ddd9ce;
-            padding: 35px 0 25px;
-        }
-        .footer-grid {
-            display: flex;
-            flex-wrap: wrap;
-            justify-content: space-between;
-            gap: 20px;
-            margin-bottom: 20px;
-        }
-        .footer-logo {
-            font-size: 1.3rem;
-            font-weight: 700;
-            background: linear-gradient(135deg, #e0b354, #f5e2b2);
-            background-clip: text;
-            -webkit-background-clip: text;
-            color: transparent;
-        }
-        .footer-links a {
-            color: #cbc3ae;
-            text-decoration: none;
-            margin-right: 18px;
-            font-size: 0.8rem;
-        }
-        .copyright {
-            text-align: center;
-            border-top: 1px solid #3b5e4c;
-            padding-top: 18px;
-        }
-
-        /* КНОПКА НАВЕРХ */
-        .scroll-top {
-            position: fixed;
-            bottom: 20px;
-            right: 20px;
-            background: #b22234;
-            color: white;
-            width: 40px;
-            height: 40px;
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            cursor: pointer;
+            padding: 20px;
             opacity: 0;
-            transition: opacity 0.2s;
-            border: none;
-            font-size: 20px;
-            z-index: 99;
+            transition: opacity 0.25s ease;
         }
-        .scroll-top.visible { opacity: 1; }
+        .admin-login-modal.active { display: flex; opacity: 1; }
+        .admin-login-card {
+            background: #fff;
+            border-radius: 22px;
+            padding: 34px 28px 26px;
+            width: min(420px, 100%);
+            box-shadow: 0 30px 80px rgba(0, 0, 0, 0.5);
+            border-top: 6px solid var(--russian-red);
+            position: relative;
+            animation: zoomInModal 0.35s var(--ease-spring) both;
+        }
+        .admin-login-card h2 { font-size: 1.3rem; margin-bottom: 6px; color: var(--ink); text-align: center; }
+        .admin-login-hint { font-size: 0.82rem; color: var(--ink-muted); text-align: center; margin-bottom: 20px; }
+        .admin-login-card label { display: block; font-size: 0.78rem; font-weight: 600; color: var(--ink-soft); margin: 12px 0 6px; }
+        .admin-login-card input {
+            width: 100%;
+            padding: 11px 14px;
+            border: 1.5px solid var(--line);
+            border-radius: 12px;
+            font-size: 0.92rem;
+            font-family: inherit;
+            background: var(--bg-warm);
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+        .admin-login-card input:focus { outline: none; border-color: var(--russian-gold); box-shadow: 0 0 0 3px rgba(201, 160, 61, 0.18); }
+        .admin-pass-wrap { position: relative; }
+        .admin-pass-toggle { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); background: transparent; border: none; cursor: pointer; font-size: 1rem; opacity: 0.65; padding: 4px; line-height: 1; }
+        .admin-pass-toggle:hover { opacity: 1; }
+        .admin-login-error { color: var(--russian-red); font-size: 0.8rem; min-height: 1.1em; margin-top: 10px; text-align: center; font-weight: 500; }
+        .admin-login-submit {
+            width: 100%;
+            margin-top: 14px;
+            padding: 12px;
+            border: none;
+            border-radius: 12px;
+            background: var(--russian-red);
+            color: #fff;
+            font-weight: 600;
+            font-size: 0.92rem;
+            cursor: pointer;
+            font-family: inherit;
+            transition: background 0.2s, transform 0.15s;
+        }
+        .admin-login-submit:hover { background: var(--red-dark); transform: translateY(-1px); }
+        .admin-login-submit:disabled { opacity: 0.6; cursor: wait; transform: none; }
+        .admin-login-close { position: absolute; top: 12px; right: 12px; background: var(--bg-soft); border: none; width: 32px; height: 32px; border-radius: 50%; font-size: 1.3rem; line-height: 1; cursor: pointer; color: var(--ink-soft); transition: background 0.2s, transform 0.2s; }
+        .admin-login-close:hover { background: #fdecee; color: var(--russian-red); transform: rotate(90deg); }
 
-        /* МОБИЛЬНАЯ АДАПТАЦИЯ */
+        /* ============ ВСТРОЕННАЯ АДМИН-ПАНЕЛЬ ============ */
+        .admin-panel-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(10, 8, 4, 0.65);
+            backdrop-filter: blur(6px);
+            -webkit-backdrop-filter: blur(6px);
+            z-index: 1600;
+            padding: 20px;
+            overflow-y: auto;
+            opacity: 0;
+            transition: opacity 0.25s ease;
+        }
+        .admin-panel-overlay.active { display: block; opacity: 1; }
+        .admin-panel {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: #fff;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 30px 80px rgba(0, 0, 0, 0.4);
+            animation: zoomInModal 0.35s var(--ease-spring) both;
+        }
+        .admin-panel-header {
+            background: linear-gradient(135deg, var(--russian-blue), var(--russian-red));
+            color: #fff;
+            padding: 18px 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+        .admin-panel-header h2 { font-size: 1.15rem; display: flex; align-items: center; gap: 8px; }
+        .admin-panel-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+        .admin-panel-btn {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 10px;
+            font-size: 0.82rem;
+            font-weight: 600;
+            cursor: pointer;
+            font-family: inherit;
+            transition: transform 0.2s, background 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .admin-panel-btn:hover { transform: translateY(-1px); }
+        .admin-panel-btn.save { background: #fff; color: var(--russian-red); }
+        .admin-panel-btn.save:hover { background: #f5f2e8; }
+        .admin-panel-btn.close { background: rgba(255,255,255,0.2); color: #fff; }
+        .admin-panel-btn.close:hover { background: rgba(255,255,255,0.35); }
+        .admin-panel-btn.logout { background: rgba(255,255,255,0.2); color: #fff; }
+        .admin-panel-btn.logout:hover { background: rgba(255,255,255,0.35); }
+        .admin-panel-status { font-size: 0.8rem; opacity: 0.9; padding: 0 4px; }
+
+        .admin-tabs { display: flex; gap: 4px; flex-wrap: wrap; padding: 12px 20px 0; background: #f8f6f0; border-bottom: 1px solid var(--line); }
+        .admin-tab {
+            padding: 10px 18px;
+            border: none;
+            background: transparent;
+            border-radius: 10px 10px 0 0;
+            font-size: 0.83rem;
+            font-weight: 600;
+            cursor: pointer;
+            color: var(--ink-muted);
+            font-family: inherit;
+            transition: background 0.2s, color 0.2s;
+        }
+        .admin-tab:hover { background: rgba(201, 160, 61, 0.1); color: var(--ink); }
+        .admin-tab.active { background: #fff; color: var(--russian-red); border-bottom: 2px solid var(--russian-red); }
+
+        .admin-body { padding: 20px 24px 30px; max-height: 70vh; overflow-y: auto; }
+        .admin-panel-section { display: none; }
+        .admin-panel-section.active { display: block; animation: fadeIn 0.3s ease; }
+        .admin-panel-section h3 { font-size: 1rem; margin-bottom: 14px; color: var(--blue-ink); }
+        .admin-panel-section label { display: block; font-size: 0.78rem; font-weight: 600; color: var(--ink-soft); margin: 10px 0 5px; }
+        .admin-panel-section input[type="text"],
+        .admin-panel-section input[type="number"],
+        .admin-panel-section textarea {
+            width: 100%;
+            padding: 9px 12px;
+            border: 1.5px solid var(--line);
+            border-radius: 10px;
+            font-size: 0.88rem;
+            font-family: inherit;
+            background: var(--bg-warm);
+            transition: border-color 0.2s;
+        }
+        .admin-panel-section input:focus,
+        .admin-panel-section textarea:focus { outline: none; border-color: var(--russian-gold); box-shadow: 0 0 0 3px rgba(201, 160, 61, 0.15); }
+        .admin-panel-section textarea { resize: vertical; min-height: 70px; }
+        .admin-list-item { border: 1px solid var(--line); border-radius: 12px; padding: 14px; margin-bottom: 12px; background: var(--bg-warm); position: relative; }
+        .admin-list-item .admin-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        .admin-remove-btn { position: absolute; top: 8px; right: 8px; background: #fdecee; color: var(--russian-red); border: none; width: 26px; height: 26px; border-radius: 50%; cursor: pointer; font-size: 1rem; line-height: 1; transition: 0.2s; }
+        .admin-remove-btn:hover { background: var(--russian-red); color: #fff; transform: rotate(90deg); }
+        .admin-add-btn { background: var(--bg-soft); color: var(--ink); border: 1.5px dashed var(--line); width: 100%; padding: 12px; border-radius: 12px; cursor: pointer; font-weight: 600; font-size: 0.85rem; font-family: inherit; transition: 0.2s; }
+        .admin-add-btn:hover { background: #ece1cc; border-color: var(--russian-gold); }
+        .admin-img-preview { width: 100%; max-width: 160px; border-radius: 10px; margin-top: 8px; border: 1px solid var(--line); display: block; }
+        .admin-upload-row { margin-top: 6px; }
+        .admin-upload-row input[type=file] { font-size: 0.75rem; }
+
+        .admin-toast { position: fixed; bottom: 24px; right: 24px; background: var(--ink); color: #fff; padding: 12px 20px; border-radius: 12px; font-size: 0.85rem; opacity: 0; transform: translateY(20px); transition: 0.3s; pointer-events: none; z-index: 2000; }
+        .admin-toast.show { opacity: 1; transform: none; }
+        .admin-toast.ok { background: #1a7a3a; }
+        .admin-toast.err { background: var(--russian-red); }
+
+        /* ПОДВАЛ */
+        footer { background: linear-gradient(165deg, #12222f, #0a1723); color: #ddd9ce; padding: 35px 0 25px; }
+        .footer-grid { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 20px; margin-bottom: 20px; }
+        .footer-logo { font-size: 1.3rem; font-weight: 700; background: linear-gradient(135deg, #e0b354, #f5e2b2); background-size: 200% auto; background-clip: text; -webkit-background-clip: text; color: transparent; display: inline-block; }
+        .copyright { text-align: center; border-top: 1px solid rgba(255, 255, 255, 0.12); padding-top: 18px; }
+
+        .scroll-top { position: fixed; bottom: 20px; right: 20px; background: var(--russian-red); color: white; width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; opacity: 0; visibility: hidden; transform: translateY(16px) scale(0.85); transition: opacity 0.3s ease, transform 0.4s var(--ease-spring), visibility 0.3s, background 0.25s ease; border: none; font-size: 20px; z-index: 99; box-shadow: 0 6px 18px rgba(178, 34, 52, 0.35); }
+        .scroll-top.visible { opacity: 1; visibility: visible; transform: translateY(0) scale(1); }
+        .scroll-top:hover { background: var(--red-dark); transform: translateY(-3px) scale(1.1); }
+
         @media (max-width: 768px) {
-            .hero-grid {
-                padding-top: 45px;
-            }
-            .container {
-                padding: 0 16px;
-            }
-            .nav-flex {
-                flex-direction: column;
-                gap: 10px;
-            }
-            .logo {
-                font-size: 1.2rem;
-            }
-            .nav-links {
-                justify-content: center;
-                gap: 0.6rem;
-            }
-            .nav-links a {
-                font-size: 0.75rem;
-            }
-            .hero-text h1 {
-                font-size: 1.8rem;
-            }
-            .hero-text p {
-                font-size: 0.85rem;
-            }
-            .hero-grid {
-                flex-direction: column;
-                text-align: center;
-                gap: 20px;
-            }
-            .btn-group {
-                justify-content: center;
-            }
-            .hero-visual img {
-                max-width: 250px;
-            }
-            .section-title {
-                font-size: 1.5rem;
-                margin-bottom: 25px;
-            }
-            section {
-                padding: 35px 0;
-            }
-            .cards-grid, .city-grid {
-                gap: 16px;
-            }
-            .img-wrapper, .card-img-fixed, .city-card img {
-                height: 160px;
-            }
-            .card-content h3, .city-info h4 {
-                font-size: 1.2rem;
-            }
-            .culture-text h3 {
-                font-size: 1.4rem;
-            }
-            .culture-list li {
-                font-size: 0.85rem;
-            }
-            .fact-item {
-                min-width: 110px;
-                padding: 12px 10px;
-            }
-            .fact-number {
-                font-size: 1.6rem;
-            }
-            .quote-block p {
-                font-size: 0.95rem;
-            }
-            #russia-map {
-                height: 300px;
-            }
-            .map-container {
-                padding: 10px;
-            }
-            .footer-grid {
-                flex-direction: column;
-                text-align: center;
-                gap: 15px;
-            }
-            .footer-links a {
-                margin: 0 10px;
-            }
+            .nav-flex { flex-direction: column; gap: 10px; }
+            .logo { font-size: 1.2rem; }
+            .nav-links { justify-content: center; gap: 0.6rem; }
+            .nav-links a { font-size: 0.75rem; }
+            .hero { padding: 0 0 60px; }
+            .hero-text { width: 90%; }
+            .hero-text h1 { font-size: 1.8rem; }
+            .hero-text p { font-size: 0.85rem; }
+            .hero-grid { padding-top: 45px; flex-direction: column; text-align: center; gap: 20px; }
+            .btn-group { justify-content: center; }
+            .hero-visual img { max-width: 100%; }
+            .section-title { font-size: 1.5rem; margin-bottom: 25px; }
+            section { padding: 35px 0; }
+            .cards-grid { gap: 16px; }
+            .img-wrapper, .card-img-fixed, .city-card img { height: 160px; }
+            .card-content h3, .city-info h4 { font-size: 1.2rem; }
+            .fact-item { min-width: 110px; padding: 12px 10px; }
+            .fact-number { font-size: 1.6rem; }
+            #russia-map { height: 300px; }
+            .footer-grid { flex-direction: column; text-align: center; gap: 15px; }
+            .holiday-wrap { flex-direction: column; text-align: center; gap: 28px; }
+            .holiday-text { min-width: 0; }
+            .holiday-badge { width: 140px; height: 140px; }
+            .holiday-badge .big-num { font-size: 3rem; }
+            .holiday-text h2 { font-size: 1.6rem; }
+            .admin-panel-overlay { padding: 10px; }
+            .admin-body { max-height: 75vh; padding: 16px; }
+            .admin-panel-header { padding: 14px 16px; }
+            .admin-panel-header h2 { font-size: 1rem; }
+            .admin-list-item .admin-row { grid-template-columns: 1fr; }
         }
 
         @media (max-width: 480px) {
-            .hero-grid {
-                padding-top: 45px;
-            }
+            .hero-text h1 { font-size: 1.5rem; }
+            .section-title { font-size: 1.3rem; }
+            .nav-links a { font-size: 0.7rem; }
+            .holiday-badge { width: 120px; height: 120px; }
+            .holiday-badge .big-num { font-size: 2.4rem; }
+            .holiday-facts { grid-template-columns: repeat(2, 1fr); }
+        }
 
-            .hero-text h1 {
-                font-size: 1.5rem;
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: 0.001ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.001ms !important;
+                scroll-behavior: auto !important;
             }
-            .section-title {
-                font-size: 1.3rem;
-            }
-            .nav-links {
-                gap: 0.5rem;
-            }
-            .nav-links a {
-                font-size: 0.7rem;
-            }
-            .btn-primary, .btn-outline {
-                padding: 6px 16px;
-                font-size: 0.75rem;
-            }
-            .card-content, .city-info {
-                padding: 12px;
-            }
-            .culture-media {
-                padding: 15px;
-            }
-            .ballet-symbol {
-                font-size: 2.8rem;
-            }
-            .close-modal {
-                top: -40px;
-                right: -5px;
-            }
+            .reveal, .reveal-left, .reveal-right, .reveal-scale,
+            .region-card, .city-card, .fact-item, .quote-block,
+            .holiday-fact { opacity: 1 !important; transform: none !important; }
         }
     </style>
 </head>
 <body>
 
-<nav class="navbar">
+<!-- ПРЕЛОАДЕР -->
+<div class="preloader" id="preloader">
+    <div class="preloader-photo">
+        <img src="static/img/russia-sunset.jpg" alt="Россия" onerror="this.src='https://placehold.co/1040x520/e0d5c0/5a3e2b?text=Россия'">
+    </div>
+    <div class="preloader-logo">Россия · города и просторы</div>
+    <div class="preloader-bar"></div>
+    <div class="preloader-dots"><span></span><span></span><span></span></div>
+</div>
+
+<!-- ПРОГРЕСС ЧТЕНИЯ -->
+<div class="read-progress" id="readProgress"></div>
+
+<!-- НАВБАР -->
+<nav class="navbar" id="mainNavbar">
     <div class="container nav-flex">
-        <div class="logo">Россия · Города и просторы</div>
+        <div class="logo">Россия · города и просторы</div>
         <ul class="nav-links">
             <li><a href="#about">О России</a></li>
             <li><a href="#map-section">🗺️ Карта</a></li>
-            <li><a href="#regions">Города</a></li>
+            <li><a href="#regions">Места</a></li>
             <li><a href="#city-gallery">Галерея</a></li>
             <li><a href="#culture">Культура</a></li>
+            <li><a href="#holiday" class="nav-holiday">🎉 12 декабря</a></li>
             <li><a href="#facts">Факты</a></li>
+            <li><button id="adminNavBtn" class="nav-admin-btn" type="button">⚙️ Админ</button></li>
         </ul>
     </div>
 </nav>
 
 <main>
-    <section class="hero">
+    <!-- HERO -->
+    <section class="hero" id="heroSection">
         <div class="container hero-grid">
             <div class="hero-text">
                 <div class="hero-badge">Самая большая страна в мире</div>
                 <h1>Россия: единство традиций и силы</h1>
-                <p>От Балтики до Тихого океана — бескрайние просторы, великая история и душа, которую поют в стихах.</p>
+                <p id="typeTarget" data-text="От Балтики до Тихого океана — бескрайние просторы, великая история и душа, которую поют в стихах."></p>
                 <div class="btn-group">
                     <a href="#map-section" class="btn-primary">🗺️ Открыть карту</a>
-                    <a href="#city-gallery" class="btn-outline">⭐ Смотреть города</a>
+                    <a href="#regions" class="btn-outline">⭐ Интересные места</a>
                 </div>
             </div>
             <div class="hero-visual">
-                <img src="img/russia.jpg" alt="Россия" onerror="this.src='https://placehold.co/350x250/e0d5c0/5a3e2b?text=Россия'">
+                <img src="static/img/russia.jpg" alt="Россия" onerror="this.src='https://placehold.co/350x250/e0d5c0/5a3e2b?text=Россия'">
             </div>
         </div>
     </section>
 
+    <!-- БЕГУЩАЯ СТРОКА -->
+    <div class="marquee" aria-hidden="true">
+        <div class="marquee-track">
+            <div class="marquee-group">
+                <span>Москва</span><i>✦</i><span>Санкт-Петербург</span><i>✦</i><span>Казань</span><i>✦</i><span>Нижний Новгород</span><i>✦</i><span>Екатеринбург</span><i>✦</i><span>Владивосток</span><i>✦</i><span>Суздаль</span><i>✦</i><span>Калининград</span><i>✦</i><span>Байкал</span><i>✦</i><span>Псков</span><i>✦</i><span>Ростов Великий</span><i>✦</i>
+            </div>
+            <div class="marquee-group">
+                <span>Москва</span><i>✦</i><span>Санкт-Петербург</span><i>✦</i><span>Казань</span><i>✦</i><span>Нижний Новгород</span><i>✦</i><span>Екатеринбург</span><i>✦</i><span>Владивосток</span><i>✦</i><span>Суздаль</span><i>✦</i><span>Калининград</span><i>✦</i><span>Байкал</span><i>✦</i><span>Псков</span><i>✦</i><span>Ростов Великий</span><i>✦</i>
+            </div>
+        </div>
+    </div>
+
+    <!-- О РОССИИ -->
     <section id="about">
         <div class="container">
-            <h2 class="section-title">Страна контрастов и красоты</h2>
-            <div style="max-width: 800px; margin: 0 auto; text-align: center; font-size: 0.95rem; color: #2a4136; padding: 0 10px;">
+            <h2 class="section-title reveal">Страна контрастов и красоты</h2>
+            <div class="reveal" style="max-width: 800px; margin: 0 auto; text-align: center; font-size: 0.95rem; color: var(--ink-soft); padding: 0 10px;">
                 Россия — это 11 часовых поясов, более 190 народностей, вечная мерзлота и субтропики, древние кремли и мегаполисы. Байкал, Эрмитаж, Транссиб — всё это наша великая страна.
             </div>
-            <div style="max-width: 800px; margin: 0 auto; text-align: center; font-size: 0.95rem; color: #2a4136; padding: 0 10px;">
+            <div class="reveal" style="max-width: 800px; margin: 0 auto; text-align: center; font-size: 0.95rem; color: var(--ink-soft); padding: 0 10px;">
                 Россия — это бесконечная дорога, по которой ум — пассажир, а душа — водитель, и она вечно превышает скорость.
             </div>
-            <div style="max-width: 800px; margin: 0 auto; text-align: center; font-size: 0.95rem; color: #2a4136; padding: 0 10px;">
+            <div class="reveal" style="max-width: 800px; margin: 0 auto; text-align: center; font-size: 0.95rem; color: var(--ink-soft); padding: 0 10px;">
                 Россия — это Евразийский великан с душой нараспашку, который вечно ищет свой путь — то в Европу, то в Азию, а остаётся сам по себе, как медведь в тайге.
             </div>
         </div>
     </section>
 
-    <section id="map-section" style="background: #f5efe3; padding: 40px 0 50px;">
+    <!-- КАРТА -->
+    <section id="map-section" style="background: var(--bg-soft); padding: 40px 0 50px;">
         <div class="container">
-            <h2 class="section-title">🗺️ Карта достопримечательностей</h2>
-            <div class="map-container">
+            <h2 class="section-title reveal">🗺️ Карта достопримечательностей</h2>
+            <div class="map-container reveal-scale">
                 <div id="russia-map"></div>
                 <div class="map-legend">
                     <span><span class="legend-dot"></span> Города</span>
@@ -658,98 +601,62 @@
         </div>
     </section>
 
-    <section id="regions" style="background: #fefaf2">
+    <!-- МЕСТА -->
+    <section id="regions" style="background: var(--bg-warm)">
         <div class="container">
-            <h2 class="section-title">Интересные места России</h2>
-            <div class="cards-grid">
-                <div class="region-card" data-img="img/nvkz.jpg" data-name="Новокузнецк">
-                    <div class="img-wrapper"><img class="card-img-fixed" src="img/nvkz.jpg" alt="Новокузнецк" onerror="this.src='https://placehold.co/600x400/e0d5c0/5a3e2b?text=Новокузнецк'"></div>
-                    <div class="card-content"><h3>Новокузнецк</h3><p>Стальное сердце Сибири», которое бьется в такт тысячам станков, кует каркас страны, а свою усталость прячет за дымкой угольной пыли и человеческой гордостью за труд.</p><span class="tag">Сибирь</span> <span class="tag">Промышленность</span> <span class="tag">Культура</span> <span class="tag">Архитектура</span></div>
-                </div>
-                <div class="region-card" data-img="img/baikal.jpg" data-name="Озеро Байкал">
-                    <div class="img-wrapper"><img class="card-img-fixed" src="img/baikal.jpg" alt="Байкал" onerror="this.src='https://placehold.co/600x400/e0d5c0/5a3e2b?text=Байкал'"></div>
-                    <div class="card-content"><h3>Байкал</h3><p>Это слеза планеты: солёная на вкус от древних легенд, но кристально чистая в своей суровой правде. Здесь вода как стекло, лёд как изумруд, а воздух режет лёгкие, будто глоток вечности.</p><span class="tag">Природа</span> <span class="tag">Озеро</span></div>
-                </div>
-                <div class="region-card" data-img="img/kavkaz.jpg" data-name="Кавказ">
-                    <div class="img-wrapper"><img class="card-img-fixed" src="img/kavkaz.jpg" alt="Кавказ" onerror="this.src='https://placehold.co/600x400/e0d5c0/5a3e2b?text=Кавказ'"></div>
-                    <div class="card-content"><h3>Кавказ</h3><p>Горный перешеек между Чёрным и Каспийским морями, где Европа встречается с Азией. Это край суровых, величественных гор (Эльбрус — высочайшая вершина Европы), быстрых рек и плодородных долин.</p><span class="tag">Горы</span> <span class="tag">Природа</span></div>
-                </div>
-                <div class="region-card" data-img="img/msc.jpg" data-name="Алтай">
-                    <div class="img-wrapper"><img class="card-img-fixed" src="img/altai.jpg" alt="Алтай" onerror="this.src='https://placehold.co/600x400/e0d5c0/5a3e2b?text=Москва'"></div>
-                    <div class="card-content"><h3>Золотые горы Алтай</h3><p>Это место силы, где реки текут вспять, а ветер шепчет не на одном, а на сотне древних языков, понятных только камням и орлам.</p><span class="tag">Природа</span> <span class="tag">Горы</span></div>
-                </div>
-                <div class="region-card" data-img="img/msc.jpg" data-name="Кижи">
-                    <div class="img-wrapper"><img class="card-img-fixed" src="img/kizi.jpg" alt="Кижи" onerror="this.src='https://placehold.co/600x400/e0d5c0/5a3e2b?text=Москва'"></div>
-                    <div class="card-content"><h3>Кижи</h3><p>Русская северная сказка, застывшая в сосне и вросшая корнями в суровый карельский гранит. Здесь купола похожи на луковицы, но пахнут они не ладаном, а вековым лесом.</p><span class="tag">Архитектура</span> <span class="tag">История</span> <span class="tag">Культура</span></div>
-                </div>
-                <div class="region-card" data-img="img/msc.jpg" data-name="Долина гейзеров">
-                    <div class="img-wrapper"><img class="card-img-fixed" src="img/geyzer.jpg" alt="Долина гейзеров" onerror="this.src='https://placehold.co/600x400/e0d5c0/5a3e2b?text=Москва'"></div>
-                    <div class="card-content"><h3>Долина гейзеров</h3><p>Первый день творения, который никак не закончится — всё бурлит, взрывается и никак не застынет в форму.</p><span class="tag">Природа</span></div>
-                </div>
-                <div class="region-card" data-img="img/peter.jpg" data-name="Санкт-Петербург">
-                    <div class="img-wrapper"><img class="card-img-fixed" src="img/peter.jpg" alt="Санкт-Петербург" onerror="this.src='https://placehold.co/600x400/e0d5c0/5a3e2b?text=Санкт-Петербург'"></div>
-                    <div class="card-content"><h3>Санкт-Петербург</h3><p>Город-призрак на болоте, который построил Пётр на костях и назвал окном, а вышло — зеркало, где отражается не Европа, а сама русская тоска в граните.</p><span class="tag">Культура</span> <span class="tag">Архитектура</span> <span class="tag">История</span></div>
-                </div>
-                <div class="region-card" data-img="img/msc.jpg" data-name="Москва">
-                    <div class="img-wrapper"><img class="card-img-fixed" src="img/msc.jpg" alt="Москва" onerror="this.src='https://placehold.co/600x400/e0d5c0/5a3e2b?text=Москва'"></div>
-                    <div class="card-content"><h3>Москва</h3><p>Золотые купола и стаканы из стекла и бетона; сорок сороков церквей и сотни башен бизнес-центров — здесь молятся и торгуют одновременно, иногда не понимая, что именно делают.</p><span class="tag">Столица</span> <span class="tag">Архитектура</span> <span class="tag">История</span></div>
-                </div>
-            </div>
+            <h2 class="section-title reveal">Интересные места России</h2>
+            <div class="cards-grid"></div>
         </div>
     </section>
 
+    <!-- ГОРОДА -->
     <section id="city-gallery" class="gallery-section">
         <div class="container">
-            <h2 class="section-title">✨ Драгоценные города · Фотопутешествие</h2>
-            <div class="cards-grid">
-                <div class="city-card" data-img="img/kazan.jpg" data-name="Казань">
-                    <img src="img/kazan.jpg" alt="Казань" onerror="this.src='https://placehold.co/400x300/e0d5c0/5a3e2b?text=Казань'"><div class="city-info"><h4>Казань</h4><p>Казанский Кремль, мечеть Кул-Шариф</p></div>
-                </div>
-                <div class="city-card" data-img="img/nn.jpg" data-name="Нижний Новгород">
-                    <img src="img/nn.jpg" alt="Нижний Новгород" onerror="this.src='https://placehold.co/400x300/e0d5c0/5a3e2b?text=Нижний+Новгород'"><div class="city-info"><h4>Нижний Новгород</h4><p>Стрелка, кремль и Волга</p></div>
-                </div>
-                <div class="city-card" data-img="img/ekb.jpg" data-name="Екатеринбург">
-                    <img src="img/ekb.jpg" alt="Екатеринбург" onerror="this.src='https://placehold.co/400x300/e0d5c0/5a3e2b?text=Екатеринбург'"><div class="city-info"><h4>Екатеринбург</h4><p>Граница Европы и Азии</p></div>
-                </div>
-                <div class="city-card" data-img="img/vlad.jpg" data-name="Владивосток">
-                    <img src="img/vlad.jpg" alt="Владивосток" onerror="this.src='https://placehold.co/400x300/e0d5c0/5a3e2b?text=Владивосток'"><div class="city-info"><h4>Владивосток</h4><p>Ворота в Тихий океан</p></div>
-                </div>
-                <div class="city-card" data-img="img/suzdal.jpg" data-name="Суздаль">
-                    <img src="img/suzdal.jpg" alt="Суздаль" onerror="this.src='https://placehold.co/400x300/e0d5c0/5a3e2b?text=Суздаль'"><div class="city-info"><h4>Суздаль</h4><p>Жемчужина Золотого кольца</p></div>
-                </div>
-                <div class="city-card" data-img="img/kalina.jpg" data-name="Калининград">
-                    <img src="img/kalina.jpg" alt="Калининград" onerror="this.src='https://placehold.co/400x300/e0d5c0/5a3e2b?text=Калининград'"><div class="city-info"><h4>Калининград</h4><p>Янтарный край</p></div>
-                </div>
-                <div class="city-card" data-img="img/pskov.jpg" data-name="Псков">
-                    <img src="img/pskov.jpg" alt="Псков" onerror="this.src='https://placehold.co/400x300/e0d5c0/5a3e2b?text=Калининград'"><div class="city-info"><h4>Псков</h4><p>Древний город, Псковский кремль, Троицкий собор</p></div>
-                </div>
-                 <div class="city-card" data-img="img/rost.jpg" data-name="Ростов Великий">
-                    <img src="img/rost.jpg" alt="Ростов Великий" onerror="this.src='https://placehold.co/400x300/e0d5c0/5a3e2b?text=Калининград'"><div class="city-info"><h4>Ростов Великий</h4><p>Жемчужина Золотого кольца, Ростовский кремль, звоны колоколов</p></div>
-                </div>
-            </div>
+            <h2 class="section-title reveal">✨ Драгоценные города · Фотопутешествие</h2>
+            <div class="cards-grid"></div>
         </div>
     </section>
 
+    <!-- КУЛЬТУРА -->
     <section id="culture" class="culture">
         <div class="container">
-            <h2 class="section-title">Душа России: культура и искусство</h2>
+            <h2 class="section-title reveal">Душа России: культура и искусство</h2>
             <div class="culture-flex">
-                <div class="culture-text"><h3>Великое наследие</h3><p>Русская литература, балет, авангард, народные промыслы.</p><ul class="culture-list"><li><span>🩰</span> Русский балет (Большой, Мариинка)</li><li><span>📖</span> Литературные шедевры</li><li><span>🎨</span> Иконопись и авангард</li><li><span>🥟</span> Кулинарные традиции</li></ul></div>
-                <div class="culture-media"><div class="ballet-symbol">🩰 ❄️ 🎭</div><p>«Лебединое озеро» — символ русского балета</p></div>
+                <div class="culture-text reveal-left"><h3>Великое наследие</h3><p>Русская литература, балет, авангард, народные промыслы.</p><ul class="culture-list"><li><span>🩰</span> Русский балет (Большой, Мариинка)</li><li><span>📖</span> Литературные шедевры</li><li><span>🎨</span> Иконопись и авангард</li><li><span>🥟</span> Кулинарные традиции</li></ul></div>
+                <div class="culture-media reveal-right"><div class="ballet-symbol">🩰 ❄️ 🎭</div><p>«Лебединое озеро» — символ русского балета</p></div>
             </div>
         </div>
     </section>
 
-    <section id="facts" style="background: linear-gradient(145deg, #fff9ef, #fff5e6);">
+    <!-- 12 ДЕКАБРЯ -->
+    <section id="holiday" class="holiday-section">
+        <div class="holiday-ribbon"></div>
         <div class="container">
-            <h2 class="section-title">Удивительная Россия: Факты</h2>
-            <div class="facts-grid">
-                <div class="fact-item"><div class="fact-number">11</div><p>часовых поясов</p><small>от Калининграда до Камчатки</small></div>
-                <div class="fact-item"><div class="fact-number">~190</div><p>народов</p><small>многообразие культур</small></div>
-                <div class="fact-item"><div class="fact-number">25%</div><p>мировых лесов</p><small>зеленые легкие</small></div>
-                <div class="fact-item"><div class="fact-number">№1</div><p>запасы пресной воды</p><small>озеро Байкал</small></div>
+            <h2 class="section-title title-tricolor reveal">🎉 12 декабря — День Конституции России</h2>
+            <div class="holiday-wrap">
+                <div class="holiday-date-block reveal-left">
+                    <div class="holiday-badge" aria-hidden="true"><span class="big-num">12</span><span class="big-month">декабря</span></div>
+                    <div class="holiday-calendar" aria-hidden="true"><div class="cal-day">12</div><div class="cal-month">декабрь</div></div>
+                </div>
+                <div class="holiday-text reveal-right">
+                    <h2>Главный закон страны</h2>
+                    <p class="holiday-lead">12 декабря 1993 года на всенародном голосовании была принята Конституция Российской Федерации — основной закон, который закрепляет права и свободы человека, основы государственного устройства и ценности нашего общества.</p>
+                    <div class="holiday-facts"></div>
+                    <div class="holiday-actions">
+                        <a href="http://www.kremlin.ru/acts/constitution" target="_blank" rel="noopener" class="btn-primary">📖 Узнать больше</a>
+                        <a href="#facts" class="btn-outline">✨ К фактам о России</a>
+                    </div>
+                </div>
             </div>
-            <div class="quote-block"><p>“Умом Россию не понять, Аршином общим не измерить...”</p><div class="quote-author">— Фёдор Тютчев</div></div>
+        </div>
+    </section>
+
+    <!-- ФАКТЫ -->
+    <section id="facts" style="background: linear-gradient(150deg, var(--bg-warm), #fbf1dd);">
+        <div class="container">
+            <h2 class="section-title reveal">Удивительная Россия: Факты</h2>
+            <div class="facts-grid"></div>
+            <div class="quote-block"><p>“Умом Россию не понять, Аршином общим не измерить: У ней особенная стать — В Россию можно только верить.”</p><div class="quote-author">— Фёдор Тютчев</div></div>
         </div>
     </section>
 </main>
@@ -764,8 +671,9 @@
     </div>
 </footer>
 
-<button class="scroll-top" id="scrollTopBtn">↑</button>
+<button class="scroll-top" id="scrollTopBtn"><span>↑</span></button>
 
+<!-- МОДАЛКА ФОТО -->
 <div id="photoModal" class="modal">
     <div class="modal-content">
         <button class="close-modal">&times;</button>
@@ -774,83 +682,896 @@
     </div>
 </div>
 
+<!-- ============ МОДАЛКА ВХОДА В АДМИНКУ ============ -->
+<div id="adminLoginModal" class="admin-login-modal">
+    <div class="admin-login-card">
+        <button class="admin-login-close" id="adminLoginClose" aria-label="Закрыть">×</button>
+        <h2>🔐 Вход в админ-панель</h2>
+        <p class="admin-login-hint">Управление контентом сайта «Россия»</p>
+        <form id="adminLoginForm">
+            <label for="adminLogin">Логин</label>
+            <input id="adminLogin" name="login" type="text" autocomplete="username" required>
+            <label for="adminPassword">Пароль</label>
+            <div class="admin-pass-wrap">
+                <input id="adminPassword" name="password" type="password" autocomplete="current-password" required>
+                <button type="button" class="admin-pass-toggle" id="adminPassToggle" aria-label="Показать пароль">👁</button>
+            </div>
+            <div class="admin-login-error" id="adminLoginError"></div>
+            <button type="submit" class="admin-login-submit" id="adminLoginSubmit">Войти</button>
+        </form>
+    </div>
+</div>
+
+<!-- ============ ВСТРОЕННАЯ АДМИН-ПАНЕЛЬ ============ -->
+<div id="adminPanelOverlay" class="admin-panel-overlay">
+    <div class="admin-panel">
+        <div class="admin-panel-header">
+            <h2>⚙️ Админ-панель · Россия</h2>
+            <div class="admin-panel-actions">
+                <span class="admin-panel-status" id="adminStatus">Готово</span>
+                <button class="admin-panel-btn save" id="adminSaveBtn">💾 Сохранить</button>
+                <button class="admin-panel-btn logout" id="adminLogoutBtn">🚪 Выйти</button>
+                <button class="admin-panel-btn close" id="adminCloseBtn">✕ Закрыть</button>
+            </div>
+        </div>
+        <div class="admin-tabs" id="adminTabs">
+            <button class="admin-tab active" data-admin-panel="hero">🚀 Hero</button>
+            <button class="admin-tab" data-admin-panel="about">📄 О России</button>
+            <button class="admin-tab" data-admin-panel="regions">🏔 Места</button>
+            <button class="admin-tab" data-admin-panel="cities">🌆 Города</button>
+            <button class="admin-tab" data-admin-panel="holiday">🎉 12 декабря</button>
+            <button class="admin-tab" data-admin-panel="facts">📊 Факты</button>
+        </div>
+        <div class="admin-body">
+            <section class="admin-panel-section active" id="admin-panel-hero">
+                <h3>Главный блок</h3>
+                <label>Бейдж</label><input type="text" id="admHeroBadge">
+                <label>Заголовок</label><input type="text" id="admHeroTitle">
+                <label>Подзаголовок (typewriter)</label><textarea id="admHeroSubtitle"></textarea>
+            </section>
+            <section class="admin-panel-section" id="admin-panel-about">
+                <h3>Абзацы «О России»</h3>
+                <div id="admAboutList"></div>
+                <button class="admin-add-btn" id="admAboutAdd">+ Добавить абзац</button>
+            </section>
+            <section class="admin-panel-section" id="admin-panel-regions">
+                <h3>Интересные места</h3>
+                <div id="admRegionsList"></div>
+                <button class="admin-add-btn" id="admRegionsAdd">+ Добавить место</button>
+            </section>
+            <section class="admin-panel-section" id="admin-panel-cities">
+                <h3>Города (галерея)</h3>
+                <div id="admCitiesList"></div>
+                <button class="admin-add-btn" id="admCitiesAdd">+ Добавить город</button>
+            </section>
+            <section class="admin-panel-section" id="admin-panel-holiday">
+                <h3>День Конституции</h3>
+                <label>Заголовок</label><input type="text" id="admHolidayTitle">
+                <label>Описание</label><textarea id="admHolidayLead" style="min-height:90px"></textarea>
+                <h3 style="margin-top:20px">Факты праздника</h3>
+                <div id="admHolidayFacts"></div>
+                <button class="admin-add-btn" id="admHolidayFactsAdd">+ Добавить факт</button>
+            </section>
+            <section class="admin-panel-section" id="admin-panel-facts">
+                <h3>Факты о России</h3>
+                <div id="admFactsList"></div>
+                <button class="admin-add-btn" id="admFactsAdd">+ Добавить факт</button>
+            </section>
+        </div>
+    </div>
+</div>
+
+<div class="admin-toast" id="adminToast"></div>
+
 <script>
-    // плавный скролл
-    document.querySelectorAll('.nav-links a, .btn-primary, .btn-outline').forEach(anchor => {
-        anchor.addEventListener('click', function(e) {
-            const hash = this.getAttribute('href');
-            if(hash && hash.startsWith('#')) {
-                e.preventDefault();
-                const target = document.querySelector(hash);
-                if(target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+/* ============================================================
+   ПРЕЛОАДЕР
+   ============================================================ */
+(function () {
+    const pre = document.getElementById('preloader');
+    const body = document.body;
+    let started = false;
+    function startSite() {
+        if (started) return;
+        started = true;
+        pre.classList.add('hidden');
+        let fallbackTimer;
+        const onGone = (e) => {
+            if (e && (e.target !== pre || e.propertyName !== 'opacity')) return;
+            pre.removeEventListener('transitionend', onGone);
+            clearTimeout(fallbackTimer);
+            body.classList.add('site-ready');
+            if (typeof window.initSite === 'function') window.initSite();
+        };
+        pre.addEventListener('transitionend', onGone);
+        fallbackTimer = setTimeout(onGone, 1200);
+    }
+    window.addEventListener('load', () => setTimeout(startSite, 1800));
+    setTimeout(startSite, 5000);
+})();
+
+/* ============================================================
+   УТИЛИТЫ
+   ============================================================ */
+function escapeHtml(s = '') {
+    return String(s).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+}
+function escapeAttr(s = '') { return escapeHtml(s); }
+
+async function fetchSiteContent() {
+    try {
+        const r = await fetch('/api/content', { cache: 'no-store' });
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        return await r.json();
+    } catch (e) {
+        console.warn('[content] API недоступен:', e.message);
+        return null;
+    }
+}
+
+/* ============================================================
+   ПРИМЕНЕНИЕ КОНТЕНТА К САЙТУ
+   ============================================================ */
+function applyHero(data) {
+    if (!data) return;
+    const badge = document.querySelector('.hero-badge');
+    const title = document.querySelector('.hero-text h1');
+    const tt = document.getElementById('typeTarget');
+    if (badge && data.badge) badge.textContent = data.badge;
+    if (title && data.title) title.textContent = data.title;
+    if (tt && data.subtitle) tt.dataset.text = data.subtitle;
+}
+
+function applyAbout(paragraphs) {
+    if (!Array.isArray(paragraphs) || !paragraphs.length) return;
+    const section = document.querySelector('#about .container');
+    if (!section) return;
+    section.querySelectorAll('.reveal:not(.section-title)').forEach(el => el.remove());
+    paragraphs.forEach(txt => {
+        const div = document.createElement('div');
+        div.className = 'reveal';
+        div.style.cssText = 'max-width:800px;margin:0 auto 12px;text-align:center;font-size:.95rem;color:var(--ink-soft);padding:0 10px';
+        div.textContent = txt;
+        section.appendChild(div);
+    });
+    if (window.__revealObserver) section.querySelectorAll('.reveal').forEach(el => window.__revealObserver.observe(el));
+}
+
+function applyRegions(regions) {
+    if (!Array.isArray(regions) || !regions.length) return;
+    const grid = document.querySelector('#regions .cards-grid');
+    if (!grid) return;
+    grid.innerHTML = '';
+    regions.forEach(r => {
+        const card = document.createElement('div');
+        card.className = 'region-card tilt';
+        card.innerHTML = `
+            <div class="img-wrapper">
+                <img class="card-img-fixed" src="${escapeAttr(r.img || '')}" alt="${escapeAttr(r.name || '')}"
+                     onerror="this.src='https://placehold.co/600x400/e0d5c0/5a3e2b?text=${encodeURIComponent(r.name || 'Фото')}'">
+            </div>
+            <div class="card-content">
+                <h3>${escapeHtml(r.name || '')}</h3>
+                <p>${escapeHtml(r.desc || '')}</p>
+                ${(r.tags || []).map(t => `<span class="tag">${escapeHtml(t)}</span>`).join(' ')}
+            </div>`;
+        grid.appendChild(card);
+    });
+    if (window.__revealObserver) grid.querySelectorAll('.region-card').forEach(el => window.__revealObserver.observe(el));
+    bindCardBehaviors();
+}
+
+function applyCities(cities) {
+    if (!Array.isArray(cities) || !cities.length) return;
+    const grid = document.querySelector('#city-gallery .cards-grid');
+    if (!grid) return;
+    grid.innerHTML = '';
+    cities.forEach(c => {
+        const card = document.createElement('div');
+        card.className = 'city-card tilt';
+        card.innerHTML = `
+            <img src="${escapeAttr(c.img || '')}" alt="${escapeAttr(c.name || '')}"
+                 onerror="this.src='https://placehold.co/400x300/e0d5c0/5a3e2b?text=${encodeURIComponent(c.name || 'Фото')}'">
+            <div class="city-info"><h4>${escapeHtml(c.name || '')}</h4><p>${escapeHtml(c.desc || '')}</p></div>`;
+        grid.appendChild(card);
+    });
+    if (window.__revealObserver) grid.querySelectorAll('.city-card').forEach(el => window.__revealObserver.observe(el));
+    bindCardBehaviors();
+}
+
+function applyHoliday(holiday) {
+    if (!holiday) return;
+    const titleEl = document.querySelector('.holiday-text h2');
+    const leadEl = document.querySelector('.holiday-lead');
+    if (titleEl && holiday.title) titleEl.textContent = holiday.title;
+    if (leadEl && holiday.lead) leadEl.textContent = holiday.lead;
+    if (Array.isArray(holiday.facts) && holiday.facts.length) {
+        const box = document.querySelector('.holiday-facts');
+        if (box) {
+            box.innerHTML = '';
+            holiday.facts.forEach(f => {
+                const div = document.createElement('div');
+                div.className = 'holiday-fact';
+                div.innerHTML = `<span class="hf-icon">${escapeHtml(f.icon || '⭐')}</span><strong>${escapeHtml(f.strong || '')}</strong><span>${escapeHtml(f.span || '')}</span>`;
+                box.appendChild(div);
+            });
+            if (window.__revealObserver) box.querySelectorAll('.holiday-fact').forEach(el => window.__revealObserver.observe(el));
+        }
+    }
+}
+
+function applyFacts(facts) {
+    if (!Array.isArray(facts) || !facts.length) return;
+    const grid = document.querySelector('#facts .facts-grid');
+    if (!grid) return;
+    grid.innerHTML = '';
+    facts.forEach(f => {
+        const div = document.createElement('div');
+        div.className = 'fact-item';
+        if (typeof f.count === 'number') div.dataset.count = f.count;
+        if (f.prefix) div.dataset.prefix = f.prefix;
+        if (f.suffix) div.dataset.suffix = f.suffix;
+        div.innerHTML = `<div class="fact-number">${escapeHtml(f.number || '')}</div><p>${escapeHtml(f.label || '')}</p><small>${escapeHtml(f.sub || '')}</small>`;
+        grid.appendChild(div);
+    });
+    if (window.__revealObserver) grid.querySelectorAll('.fact-item').forEach(el => window.__revealObserver.observe(el));
+    if (typeof window.__initCounters === 'function') window.__initCounters();
+}
+
+/* ============================================================
+   ПЕРЕПРИВЯЗКА ОБРАБОТЧИКОВ
+   ============================================================ */
+function bindCardBehaviors() {
+    const isFinePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    if (isFinePointer && !reduceMotion) {
+        const MAX = 6;
+        document.querySelectorAll('.tilt').forEach(el => {
+            if (el.__tiltBound) return;
+            el.__tiltBound = true;
+            let raf = null;
+            el.addEventListener('mousemove', (e) => {
+                if (raf) return;
+                raf = requestAnimationFrame(() => {
+                    const r = el.getBoundingClientRect();
+                    const px = (e.clientX - r.left) / r.width - 0.5;
+                    const py = (e.clientY - r.top) / r.height - 0.5;
+                    el.style.transform = `perspective(700px) rotateX(${(-py * MAX).toFixed(2)}deg) rotateY(${(px * MAX).toFixed(2)}deg) translateY(-6px)`;
+                    raf = null;
+                });
+            });
+            el.addEventListener('mouseleave', () => { el.style.transform = ''; });
+        });
+    }
+
+    document.querySelectorAll('.region-card, .city-card').forEach(card => {
+        if (card.__clickBound) return;
+        card.__clickBound = true;
+        card.addEventListener('click', (e) => {
+            if (e.target.closest('a')) return;
+            const img = card.querySelector('img');
+            const name = card.querySelector('h3, h4')?.innerText || 'Фото';
+            if (img && img.src) {
+                const modal = document.getElementById('photoModal');
+                const mi = document.getElementById('modalImage');
+                const mc = document.getElementById('modalCaption');
+                if (modal && mi) {
+                    mi.src = img.src;
+                    if (mc) mc.textContent = name;
+                    modal.classList.add('active');
+                    document.body.style.overflow = 'hidden';
+                }
             }
         });
     });
-    
-    // кнопка наверх
-    const scrollBtn = document.getElementById('scrollTopBtn');
-    window.addEventListener('scroll', () => {
-        scrollBtn.classList.toggle('visible', window.scrollY > 300);
-    });
-    scrollBtn.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
-    
-    // модалка для фото
-    const modal = document.getElementById('photoModal');
-    const modalImg = document.getElementById('modalImage');
-    const modalCaption = document.getElementById('modalCaption');
-    const closeModal = document.querySelector('.close-modal');
-    
-    function openModal(imgSrc, title) {
-        if(imgSrc && !imgSrc.includes('placehold')) {
-            modalImg.src = imgSrc;
-            modalCaption.textContent = title;
-            modal.classList.add('active');
-            document.body.style.overflow = 'hidden';
-        }
+}
+
+/* ============================================================
+   ИНИЦИАЛИЗАЦИЯ САЙТА
+   ============================================================ */
+window.initSite = async function () {
+    if (window.__siteInited) return;
+    window.__siteInited = true;
+
+    const apiContent = await fetchSiteContent();
+    if (apiContent) {
+        applyHero(apiContent.hero);
+        applyAbout(apiContent.about);
+        applyRegions(apiContent.regions);
+        applyCities(apiContent.cities);
+        applyHoliday(apiContent.holiday);
+        applyFacts(apiContent.facts);
     }
+
+    /* Плавный скролл */
+    document.querySelectorAll('.nav-links a[href^="#"], .btn-primary[href^="#"], .btn-outline[href^="#"]').forEach(anchor => {
+        anchor.addEventListener('click', function (e) {
+            const hash = this.getAttribute('href');
+            if (hash && hash.startsWith('#')) {
+                e.preventDefault();
+                const target = document.querySelector(hash);
+                if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+        });
+    });
+
+    /* Reveal */
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    document.querySelectorAll('.cards-grid').forEach(grid => {
+        Array.from(grid.children).forEach((el, i) => el.style.setProperty('--i', i % 8));
+    });
+
+    const revealObserver = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                entry.target.classList.add('revealed');
+                revealObserver.unobserve(entry.target);
+            }
+        });
+    }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+    window.__revealObserver = revealObserver;
+
+    document.querySelectorAll('.reveal, .reveal-left, .reveal-right, .reveal-scale, .region-card, .city-card, .fact-item, .quote-block, .holiday-fact').forEach(el => revealObserver.observe(el));
+
+    /* Навбар / прогресс / кнопка */
+    const navbar = document.getElementById('mainNavbar');
+    const scrollBtn = document.getElementById('scrollTopBtn');
+    const progress = document.getElementById('readProgress');
+    const navSections = Array.from(document.querySelectorAll('main section[id]'));
+    const navLinks = Array.from(document.querySelectorAll('.nav-links a[href^="#"]'));
+
+    let ticking = false;
+    function onScroll() {
+        if (ticking) return;
+        ticking = true;
+        requestAnimationFrame(() => {
+            const y = window.scrollY;
+            navbar.classList.toggle('scrolled', y > 60);
+            scrollBtn.classList.toggle('visible', y > 300);
+            const docH = document.documentElement.scrollHeight - window.innerHeight;
+            const p = docH > 0 ? Math.min(y / docH, 1) : 0;
+            progress.style.transform = `scaleX(${p})`;
+            let currentId = '';
+            navSections.forEach(sec => { if (y >= sec.offsetTop - 150) currentId = sec.id; });
+            navLinks.forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + currentId));
+            ticking = false;
+        });
+    }
+    window.addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
+    scrollBtn.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+
+    /* Параллакс */
+    const isFinePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+    if (isFinePointer && !reduceMotion) {
+        const hero = document.getElementById('heroSection');
+        let raf = null;
+        hero.addEventListener('mousemove', (e) => {
+            if (raf) return;
+            raf = requestAnimationFrame(() => {
+                const r = hero.getBoundingClientRect();
+                hero.style.setProperty('--px', ((e.clientX - r.left) / r.width - 0.5).toFixed(3));
+                hero.style.setProperty('--py', ((e.clientY - r.top) / r.height - 0.5).toFixed(3));
+                raf = null;
+            });
+        });
+        hero.addEventListener('mouseleave', () => { hero.style.setProperty('--px', 0); hero.style.setProperty('--py', 0); });
+    }
+
+    /* Typewriter */
+    (function () {
+        const target = document.getElementById('typeTarget');
+        if (!target) return;
+        const text = target.dataset.text || '';
+        if (reduceMotion) { target.textContent = text; return; }
+        target.textContent = '';
+        const caret = document.createElement('span');
+        caret.className = 'type-caret';
+        target.appendChild(caret);
+        let i = 0;
+        function tick() {
+            if (i <= text.length) {
+                caret.insertAdjacentText('beforebegin', text.charAt(i - 1) || '');
+                i++;
+                setTimeout(tick, 18);
+            } else {
+                setTimeout(() => caret.remove(), 1500);
+            }
+        }
+        setTimeout(tick, 300);
+    })();
+
+    bindCardBehaviors();
+
+    /* Ripple */
+    document.querySelectorAll('.btn-primary, .btn-outline').forEach(btn => {
+        btn.addEventListener('click', function (e) {
+            if (reduceMotion) return;
+            const r = this.getBoundingClientRect();
+            const size = Math.max(r.width, r.height);
+            const ripple = document.createElement('span');
+            ripple.className = 'ripple';
+            ripple.style.width = ripple.style.height = size + 'px';
+            ripple.style.left = (e.clientX - r.left - size / 2) + 'px';
+            ripple.style.top = (e.clientY - r.top - size / 2) + 'px';
+            this.appendChild(ripple);
+            setTimeout(() => ripple.remove(), 650);
+        });
+    });
+
+    /* Счётчики */
+    window.__initCounters = function () {
+        const items = document.querySelectorAll('.fact-item[data-count]');
+        if (!items.length) return;
+        const counters = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (!entry.isIntersecting) return;
+                const el = entry.target;
+                const numEl = el.querySelector('.fact-number');
+                if (!numEl) return;
+                const target = parseInt(el.dataset.count, 10);
+                const prefix = el.dataset.prefix || '';
+                const suffix = el.dataset.suffix || '';
+                let cur = 0;
+                const step = Math.max(1, Math.round(target / 30));
+                const run = () => {
+                    cur += step;
+                    if (cur >= target) numEl.textContent = prefix + target + suffix;
+                    else { numEl.textContent = prefix + cur + suffix; requestAnimationFrame(run); }
+                };
+                requestAnimationFrame(run);
+                counters.unobserve(el);
+            });
+        }, { threshold: 0.5 });
+        items.forEach(el => counters.observe(el));
+    };
+    window.__initCounters();
+
+    /* Модалка фото */
+    const modal = document.getElementById('photoModal');
+    const closeBtn = document.querySelector('.close-modal');
     function closeModalFunc() {
-        modal.classList.remove('active');
+        if (!modal) return;
+        modal.classList.add('closing');
+        setTimeout(() => { modal.classList.remove('active', 'closing'); document.body.style.overflow = ''; }, 280);
+    }
+    if (closeBtn) closeBtn.addEventListener('click', closeModalFunc);
+    if (modal) modal.addEventListener('click', (e) => { if (e.target === modal) closeModalFunc(); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && modal && modal.classList.contains('active')) closeModalFunc(); });
+
+    /* Яндекс.Карта */
+    if (window.ymaps) {
+        ymaps.ready(() => {
+            const mapEl = document.getElementById('russia-map');
+            if (!mapEl) return;
+            const map = new ymaps.Map('russia-map', { center: [62.0, 100.0], zoom: 4, controls: ['zoomControl', 'fullscreenControl'] });
+            const locations = [
+                { name: "Москва", coords: [55.7558, 37.6176], desc: "Красная площадь", section: "#regions" },
+                { name: "Санкт-Петербург", coords: [59.9343, 30.3351], desc: "Эрмитаж", section: "#regions" },
+                { name: "Казань", coords: [55.7887, 49.1221], desc: "Казанский Кремль", section: "#city-gallery" },
+                { name: "Нижний Новгород", coords: [56.2965, 43.9361], desc: "Нижегородский кремль", section: "#city-gallery" },
+                { name: "Екатеринбург", coords: [56.8389, 60.6057], desc: "Храм на Крови", section: "#city-gallery" },
+                { name: "Владивосток", coords: [43.1155, 131.8855], desc: "Мост на Русский", section: "#city-gallery" },
+                { name: "Суздаль", coords: [56.4228, 40.4486], desc: "Музей деревянного зодчества", section: "#city-gallery" },
+                { name: "Калининград", coords: [54.7104, 20.4522], desc: "Кафедральный собор", section: "#city-gallery" },
+                { name: "Байкал", coords: [53.5587, 104.115], desc: "Глубочайшее озеро", section: "#regions" },
+                { name: "Кавказ", coords: [43.3522, 42.4409], desc: "Эльбрус", section: "#regions" },
+                { name: "Волгоград", coords: [48.708, 44.5133], desc: "Мамаев курган", section: "#facts" },
+                { name: "Сочи", coords: [43.5855, 39.7231], desc: "Красная Поляна", section: "#culture" },
+                { name: "Новокузнецк", coords: [53.7596, 87.1216], desc: "Кузнецкая крепость", section: "#regions" }
+            ];
+            locations.forEach((loc, i) => {
+                const pm = new ymaps.Placemark(loc.coords, {
+                    balloonContent: `<div style="font-family:Inter"><strong style="color:#b22234">${loc.name}</strong><p>${loc.desc}</p><button onclick="window.location.href='${loc.section}'" style="background:#c9a03d;border:none;padding:5px 12px;border-radius:20px;color:white;cursor:pointer;margin-top:5px">Подробнее →</button></div>`,
+                    hintContent: loc.name
+                }, { preset: 'islands#redIcon' });
+                pm.options.set('visible', false);
+                map.geoObjects.add(pm);
+                setTimeout(() => pm.options.set('visible', true), 300 + i * 90);
+            });
+            map.controls.add(new ymaps.control.TypeSelector());
+            setTimeout(() => mapEl.classList.add('loaded'), 400);
+        });
+    } else {
+        const mapEl = document.getElementById('russia-map');
+        if (mapEl) mapEl.classList.add('loaded');
+    }
+
+    /* Инициализируем админку */
+    initAdmin();
+};
+
+/* ============================================================
+   АДМИН-ПАНЕЛЬ (встроенная в страницу)
+   ============================================================ */
+function initAdmin() {
+    const loginModal = document.getElementById('adminLoginModal');
+    const loginForm = document.getElementById('adminLoginForm');
+    const loginErr = document.getElementById('adminLoginError');
+    const loginBtn = document.getElementById('adminLoginSubmit');
+    const loginClose = document.getElementById('adminLoginClose');
+    const passToggle = document.getElementById('adminPassToggle');
+    const passInput = document.getElementById('adminPassword');
+    const navBtn = document.getElementById('adminNavBtn');
+
+    const panelOverlay = document.getElementById('adminPanelOverlay');
+    const panelClose = document.getElementById('adminCloseBtn');
+    const panelLogout = document.getElementById('adminLogoutBtn');
+    const panelSave = document.getElementById('adminSaveBtn');
+    const panelStatus = document.getElementById('adminStatus');
+    const toast = document.getElementById('adminToast');
+
+    let adminContent = {};
+
+    /* ---------- Toast ---------- */
+    function showToast(msg, type = 'ok') {
+        toast.textContent = msg;
+        toast.className = 'admin-toast show ' + type;
+        clearTimeout(toast._h);
+        toast._h = setTimeout(() => toast.className = 'admin-toast', 2600);
+    }
+    function setStatus(txt, cls = '') {
+        panelStatus.textContent = txt;
+    }
+
+    /* ---------- Логин ---------- */
+    function openLogin() {
+        loginErr.textContent = '';
+        loginForm.reset();
+        loginModal.classList.add('active');
+        document.body.style.overflow = 'hidden';
+        setTimeout(() => document.getElementById('adminLogin').focus(), 80);
+    }
+    function closeLogin() {
+        loginModal.classList.remove('active');
+        if (!panelOverlay.classList.contains('active')) document.body.style.overflow = '';
+    }
+
+    passToggle.addEventListener('click', () => {
+        const show = passInput.type === 'password';
+        passInput.type = show ? 'text' : 'password';
+        passToggle.textContent = show ? '🙈' : '👁';
+    });
+
+    loginForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        loginErr.textContent = '';
+        loginBtn.disabled = true;
+        loginBtn.textContent = 'Вход…';
+        try {
+            const r = await fetch('/admin/login', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                credentials: 'same-origin',
+                body: JSON.stringify({
+                    login: document.getElementById('adminLogin').value.trim(),
+                    password: passInput.value
+                })
+            });
+            const data = await r.json().catch(() => ({}));
+            if (r.ok && data.ok) {
+                loginBtn.textContent = '✓ Готово';
+                setTimeout(() => {
+                    closeLogin();
+                    openPanel();
+                }, 300);
+            } else {
+                loginErr.textContent = data.error || 'Неверный логин или пароль';
+                loginBtn.disabled = false;
+                loginBtn.textContent = 'Войти';
+                passInput.focus();
+                passInput.select();
+            }
+        } catch (err) {
+            loginErr.textContent = 'Сетевая ошибка';
+            loginBtn.disabled = false;
+            loginBtn.textContent = 'Войти';
+        }
+    });
+
+    loginClose.addEventListener('click', closeLogin);
+    loginModal.addEventListener('click', (e) => { if (e.target === loginModal) closeLogin(); });
+
+    /* ---------- Панель ---------- */
+    async function openPanel() {
+        try {
+            const r = await fetch('/api/content', { cache: 'no-store' });
+            if (!r.ok) throw new Error();
+            adminContent = await r.json();
+        } catch (e) {
+            showToast('Не удалось загрузить контент', 'err');
+            return;
+        }
+        renderAdminAll();
+        panelOverlay.classList.add('active');
+        document.body.style.overflow = 'hidden';
+        setStatus('Загружено ✓');
+    }
+    function closePanel() {
+        panelOverlay.classList.remove('active');
         document.body.style.overflow = '';
     }
-    
-    document.querySelectorAll('.region-card, .city-card').forEach(card => {
-        card.addEventListener('click', (e) => {
-            if(e.target.closest('a')) return;
-            const img = card.querySelector('img');
-            const name = card.querySelector('h3, h4')?.innerText || 'Фото';
-            if(img) openModal(img.src, name);
+
+    panelClose.addEventListener('click', closePanel);
+    panelOverlay.addEventListener('click', (e) => { if (e.target === panelOverlay) closePanel(); });
+
+    panelLogout.addEventListener('click', async () => {
+        try { await fetch('/api/logout', { method: 'POST' }); } catch (e) {}
+        adminContent = {};
+        closePanel();
+        showToast('Вы вышли из админки');
+    });
+
+    panelSave.addEventListener('click', async () => {
+        // собрать hero/holiday из полей
+        adminContent.hero = {
+            badge: document.getElementById('admHeroBadge').value,
+            title: document.getElementById('admHeroTitle').value,
+            subtitle: document.getElementById('admHeroSubtitle').value
+        };
+        adminContent.holiday.title = document.getElementById('admHolidayTitle').value;
+        adminContent.holiday.lead = document.getElementById('admHolidayLead').value;
+
+        setStatus('Сохранение…');
+        try {
+            const r = await fetch('/api/content', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                credentials: 'same-origin',
+                body: JSON.stringify(adminContent)
+            });
+            if (!r.ok) throw new Error();
+            setStatus('Сохранено ✓');
+            showToast('Изменения сохранены', 'ok');
+            // сразу применяем на сайте
+            applyHero(adminContent.hero);
+            applyAbout(adminContent.about);
+            applyRegions(adminContent.regions);
+            applyCities(adminContent.cities);
+            applyHoliday(adminContent.holiday);
+            applyFacts(adminContent.facts);
+        } catch (e) {
+            setStatus('Ошибка сохранения');
+            showToast('Не удалось сохранить', 'err');
+        }
+    });
+
+    /* ---------- Табы ---------- */
+    document.querySelectorAll('.admin-tab').forEach(tab => {
+        tab.addEventListener('click', () => {
+            document.querySelectorAll('.admin-tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.admin-panel-section').forEach(p => p.classList.remove('active'));
+            tab.classList.add('active');
+            document.getElementById('admin-panel-' + tab.dataset.adminPanel).classList.add('active');
         });
     });
-    closeModal.addEventListener('click', closeModalFunc);
-    modal.addEventListener('click', (e) => { if(e.target === modal) closeModalFunc(); });
-    
-    // Яндекс карта
-    ymaps.ready(() => {
-        const map = new ymaps.Map('russia-map', { center: [62.0, 100.0], zoom: 4, controls: ['zoomControl', 'fullscreenControl'] });
-        const locations = [
-            { name: "Москва", coords: [55.7558, 37.6176], desc: "Красная площадь", section: "#regions" },
-            { name: "Санкт-Петербург", coords: [59.9343, 30.3351], desc: "Эрмитаж", section: "#regions" },
-            { name: "Казань", coords: [55.7887, 49.1221], desc: "Казанский Кремль", section: "#city-gallery" },
-            { name: "Нижний Новгород", coords: [56.2965, 43.9361], desc: "Нижегородский кремль", section: "#city-gallery" },
-            { name: "Екатеринбург", coords: [56.8389, 60.6057], desc: "Храм на Крови", section: "#city-gallery" },
-            { name: "Владивосток", coords: [43.1155, 131.8855], desc: "Мост на Русский", section: "#city-gallery" },
-            { name: "Суздаль", coords: [56.4228, 40.4486], desc: "Музей деревянного зодчества", section: "#city-gallery" },
-            { name: "Калининград", coords: [54.7104, 20.4522], desc: "Кафедральный собор", section: "#city-gallery" },
-            { name: "Байкал", coords: [53.5587, 104.115], desc: "Глубочайшее озеро", section: "#regions" },
-            { name: "Кавказ", coords: [43.3522, 42.4409], desc: "Эльбрус", section: "#regions" },
-            { name: "Волгоград", coords: [48.708, 44.5133], desc: "Мамаев курган", section: "#facts" },
-            { name: "Сочи", coords: [43.5855, 39.7231], desc: "Красная Поляна", section: "#culture" },
-            { name: "Новокузнецк", coords: [53.7596, 87.1216], desc: "Кузнецкая крепость", section: "#regions" }
-        ];
-        locations.forEach(loc => {
-            const placemark = new ymaps.Placemark(loc.coords, {
-                balloonContent: `<div style="font-family:'Inter'"><strong style="color:#b22234">${loc.name}</strong><p>${loc.desc}</p><button onclick="window.location.href='${loc.section}'" style="background:#c9a03d;border:none;padding:5px 12px;border-radius:20px;color:white;cursor:pointer;margin-top:5px">Подробнее →</button></div>`,
-                hintContent: loc.name
-            }, { preset: 'islands#redIcon' });
-            map.geoObjects.add(placemark);
+
+    /* ---------- Утилиты загрузки файла ---------- */
+    async function uploadFile(file) {
+        const fd = new FormData();
+        fd.append('file', file);
+        try {
+            const r = await fetch('/api/upload', { method: 'POST', body: fd, credentials: 'same-origin' });
+            const data = await r.json();
+            if (data.ok) return data.url;
+            showToast(data.error || 'Ошибка загрузки', 'err');
+        } catch (e) {
+            showToast('Ошибка сети', 'err');
+        }
+        return null;
+    }
+
+    /* ---------- Рендер ---------- */
+    function renderAdminAll() {
+        document.getElementById('admHeroBadge').value = adminContent.hero?.badge || '';
+        document.getElementById('admHeroTitle').value = adminContent.hero?.title || '';
+        document.getElementById('admHeroSubtitle').value = adminContent.hero?.subtitle || '';
+        document.getElementById('admHolidayTitle').value = adminContent.holiday?.title || '';
+        document.getElementById('admHolidayLead').value = adminContent.holiday?.lead || '';
+        renderAdminAbout();
+        renderAdminRegions();
+        renderAdminCities();
+        renderAdminHolidayFacts();
+        renderAdminFacts();
+    }
+
+    function renderAdminAbout() {
+        const box = document.getElementById('admAboutList');
+        box.innerHTML = '';
+        (adminContent.about || []).forEach((txt, i) => {
+            const div = document.createElement('div');
+            div.className = 'admin-list-item';
+            div.innerHTML = `<button class="admin-remove-btn" data-i="${i}">×</button><label>Абзац ${i+1}</label><textarea>${escapeHtml(txt)}</textarea>`;
+            div.querySelector('textarea').addEventListener('input', e => { adminContent.about[i] = e.target.value; });
+            div.querySelector('.admin-remove-btn').addEventListener('click', () => { adminContent.about.splice(i, 1); renderAdminAbout(); });
+            box.appendChild(div);
         });
-        map.controls.add(new ymaps.control.TypeSelector());
+    }
+
+    function renderAdminRegions() {
+        const box = document.getElementById('admRegionsList');
+        box.innerHTML = '';
+        (adminContent.regions || []).forEach((r, i) => {
+            const div = document.createElement('div');
+            div.className = 'admin-list-item';
+            div.innerHTML = `
+                <button class="admin-remove-btn" data-i="${i}">×</button>
+                <div class="admin-row">
+                    <div><label>Название</label><input type="text" data-f="name" value="${escapeAttr(r.name)}"></div>
+                    <div><label>Изображение (URL)</label><input type="text" data-f="img" value="${escapeAttr(r.img)}"></div>
+                </div>
+                <label>Описание</label><textarea data-f="desc">${escapeHtml(r.desc)}</textarea>
+                <label>Теги (через запятую)</label><input type="text" data-f="tags" value="${escapeAttr((r.tags || []).join(', '))}">
+                <div class="admin-upload-row"><input type="file" accept="image/*"></div>
+                <img class="admin-img-preview" src="${escapeAttr(r.img || '')}" onerror="this.style.display='none'">`;
+            div.querySelectorAll('[data-f]').forEach(el => {
+                el.addEventListener('input', e => {
+                    const f = e.target.dataset.f;
+                    if (f === 'tags') adminContent.regions[i].tags = e.target.value.split(',').map(s => s.trim()).filter(Boolean);
+                    else adminContent.regions[i][f] = e.target.value;
+                    if (f === 'img') { const img = div.querySelector('.admin-img-preview'); img.src = e.target.value; img.style.display = ''; }
+                });
+            });
+            div.querySelector('.admin-remove-btn').addEventListener('click', () => { adminContent.regions.splice(i, 1); renderAdminRegions(); });
+            div.querySelector('input[type=file]').addEventListener('change', async (e) => {
+                const file = e.target.files[0];
+                if (!file) return;
+                const url = await uploadFile(file);
+                if (url) {
+                    adminContent.regions[i].img = url;
+                    div.querySelector('[data-f="img"]').value = url;
+                    const img = div.querySelector('.admin-img-preview');
+                    img.src = url; img.style.display = '';
+                    showToast('Файл загружен', 'ok');
+                }
+            });
+            box.appendChild(div);
+        });
+    }
+
+    function renderAdminCities() {
+        const box = document.getElementById('admCitiesList');
+        box.innerHTML = '';
+        (adminContent.cities || []).forEach((c, i) => {
+            const div = document.createElement('div');
+            div.className = 'admin-list-item';
+            div.innerHTML = `
+                <button class="admin-remove-btn" data-i="${i}">×</button>
+                <div class="admin-row">
+                    <div><label>Название</label><input type="text" data-f="name" value="${escapeAttr(c.name)}"></div>
+                    <div><label>Описание</label><input type="text" data-f="desc" value="${escapeAttr(c.desc)}"></div>
+                </div>
+                <label>Изображение (URL)</label><input type="text" data-f="img" value="${escapeAttr(c.img)}">
+                <div class="admin-upload-row"><input type="file" accept="image/*"></div>
+                <img class="admin-img-preview" src="${escapeAttr(c.img || '')}" onerror="this.style.display='none'">`;
+            div.querySelectorAll('[data-f]').forEach(el => {
+                el.addEventListener('input', e => {
+                    adminContent.cities[i][e.target.dataset.f] = e.target.value;
+                    if (e.target.dataset.f === 'img') { const img = div.querySelector('.admin-img-preview'); img.src = e.target.value; img.style.display = ''; }
+                });
+            });
+            div.querySelector('.admin-remove-btn').addEventListener('click', () => { adminContent.cities.splice(i, 1); renderAdminCities(); });
+            div.querySelector('input[type=file]').addEventListener('change', async (e) => {
+                const file = e.target.files[0];
+                if (!file) return;
+                const url = await uploadFile(file);
+                if (url) {
+                    adminContent.cities[i].img = url;
+                    div.querySelector('[data-f="img"]').value = url;
+                    const img = div.querySelector('.admin-img-preview');
+                    img.src = url; img.style.display = '';
+                    showToast('Файл загружен', 'ok');
+                }
+            });
+            box.appendChild(div);
+        });
+    }
+
+    function renderAdminHolidayFacts() {
+        const box = document.getElementById('admHolidayFacts');
+        box.innerHTML = '';
+        (adminContent.holiday?.facts || []).forEach((f, i) => {
+            const div = document.createElement('div');
+            div.className = 'admin-list-item';
+            div.innerHTML = `
+                <button class="admin-remove-btn" data-i="${i}">×</button>
+                <div class="admin-row">
+                    <div><label>Иконка</label><input type="text" data-f="icon" value="${escapeAttr(f.icon)}"></div>
+                    <div><label>Заголовок</label><input type="text" data-f="strong" value="${escapeAttr(f.strong)}"></div>
+                </div>
+                <label>Подпись</label><input type="text" data-f="span" value="${escapeAttr(f.span)}">`;
+            div.querySelectorAll('[data-f]').forEach(el => {
+                el.addEventListener('input', e => { adminContent.holiday.facts[i][e.target.dataset.f] = e.target.value; });
+            });
+            div.querySelector('.admin-remove-btn').addEventListener('click', () => { adminContent.holiday.facts.splice(i, 1); renderAdminHolidayFacts(); });
+            box.appendChild(div);
+        });
+    }
+
+    function renderAdminFacts() {
+        const box = document.getElementById('admFactsList');
+        box.innerHTML = '';
+        (adminContent.facts || []).forEach((f, i) => {
+            const div = document.createElement('div');
+            div.className = 'admin-list-item';
+            div.innerHTML = `
+                <button class="admin-remove-btn" data-i="${i}">×</button>
+                <div class="admin-row">
+                    <div><label>Число (визуал)</label><input type="text" data-f="number" value="${escapeAttr(f.number)}"></div>
+                    <div><label>Подпись</label><input type="text" data-f="label" value="${escapeAttr(f.label)}"></div>
+                </div>
+                <label>Подзаголовок</label><input type="text" data-f="sub" value="${escapeAttr(f.sub || '')}">
+                <div class="admin-row">
+                    <div><label>Значение счётчика</label><input type="number" data-f="count" value="${f.count ?? ''}"></div>
+                    <div><label>Префикс / суффикс</label>
+                        <div class="admin-row" style="grid-template-columns:1fr 1fr">
+                            <input type="text" data-f="prefix" value="${escapeAttr(f.prefix || '')}" placeholder="префикс">
+                            <input type="text" data-f="suffix" value="${escapeAttr(f.suffix || '')}" placeholder="суффикс">
+                        </div>
+                    </div>
+                </div>`;
+            div.querySelectorAll('[data-f]').forEach(el => {
+                el.addEventListener('input', e => {
+                    const f2 = e.target.dataset.f;
+                    let v = e.target.value;
+                    if (f2 === 'count') v = v === '' ? undefined : parseInt(v, 10);
+                    adminContent.facts[i][f2] = v;
+                });
+            });
+            div.querySelector('.admin-remove-btn').addEventListener('click', () => { adminContent.facts.splice(i, 1); renderAdminFacts(); });
+            box.appendChild(div);
+        });
+    }
+
+    /* ---------- Кнопки "Добавить" ---------- */
+    document.getElementById('admAboutAdd').addEventListener('click', () => {
+        adminContent.about = adminContent.about || [];
+        adminContent.about.push('');
+        renderAdminAbout();
     });
+    document.getElementById('admRegionsAdd').addEventListener('click', () => {
+        adminContent.regions = adminContent.regions || [];
+        adminContent.regions.push({ name: 'Новое место', desc: '', img: '', tags: [] });
+        renderAdminRegions();
+    });
+    document.getElementById('admCitiesAdd').addEventListener('click', () => {
+        adminContent.cities = adminContent.cities || [];
+        adminContent.cities.push({ name: 'Новый город', desc: '', img: '' });
+        renderAdminCities();
+    });
+    document.getElementById('admHolidayFactsAdd').addEventListener('click', () => {
+        adminContent.holiday.facts = adminContent.holiday.facts || [];
+        adminContent.holiday.facts.push({ icon: '⭐', strong: '', span: '' });
+        renderAdminHolidayFacts();
+    });
+    document.getElementById('admFactsAdd').addEventListener('click', () => {
+        adminContent.facts = adminContent.facts || [];
+        adminContent.facts.push({ number: '0', label: '', sub: '', count: 0 });
+        renderAdminFacts();
+    });
+
+    /* ---------- Кнопка в навбаре ---------- */
+    navBtn.addEventListener('click', async () => {
+        // проверяем сессию
+        try {
+            const r = await fetch('/api/session', { credentials: 'same-origin' });
+            const data = await r.json();
+            if (data.admin) openPanel();
+            else openLogin();
+        } catch (e) {
+            openLogin();
+        }
+    });
+
+    /* ---------- Esc ---------- */
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+            if (loginModal.classList.contains('active')) closeLogin();
+            if (panelOverlay.classList.contains('active')) closePanel();
+        }
+    });
+}
 </script>
 </body>
 </html>
