@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Админ-панель · Россия</title>
+<style>
+  :root{--red:#b22234;--gold:#c9a03d;--blue:#0039a6;--bg:#fbf7ee;--ink:#1c2a2f;
+        --line:#e6dcc8;--soft:#f3ecdc;--muted:#6d7b7e}
+  *{box-sizing:border-box;margin:0;padding:0;font-family:'Inter',system-ui,sans-serif}
+  body{background:var(--bg);color:var(--ink);min-height:100vh}
+  header{background:#fff;border-bottom:1px solid var(--line);padding:14px 22px;
+         display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:10}
+  header h1{font-size:1.15rem}
+  header .brand{background:linear-gradient(135deg,var(--red),var(--gold));
+         -webkit-background-clip:text;background-clip:text;color:transparent;font-weight:800}
+  .header-actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+  .btn{border:none;padding:8px 16px;border-radius:10px;font-weight:600;font-size:.85rem;
+       cursor:pointer;transition:.2s;text-decoration:none;display:inline-block}
+  .btn-save{background:var(--red);color:#fff}
+  .btn-save:hover{background:#8b1a2a}
+  .btn-ghost{background:var(--soft);color:var(--ink)}
+  .btn-ghost:hover{background:#e8dcc4}
+  .btn-blue{background:var(--blue);color:#fff}
+  .btn-blue:hover{background:#002a7a}
+  .status{font-size:.8rem;color:var(--muted)}
+  .status.ok{color:#1a7a3a}
+  .status.err{color:var(--red)}
+
+  main{max-width:1200px;margin:0 auto;padding:22px}
+  .tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:20px;
+        background:#fff;padding:6px;border-radius:14px;border:1px solid var(--line)}
+  .tab{padding:9px 16px;border-radius:10px;border:none;background:transparent;
+       font-size:.85rem;font-weight:600;cursor:pointer;color:var(--muted);transition:.2s}
+  .tab.active{background:var(--red);color:#fff}
+
+  .panel{display:none;animation:fade .3s ease}
+  .panel.active{display:block}
+  @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+  .card{background:#fff;border-radius:16px;padding:20px;margin-bottom:16px;
+        border:1px solid var(--line);box-shadow:0 4px 16px rgba(72,54,28,.04)}
+  .card h3{font-size:1rem;margin-bottom:14px;color:var(--blue);display:flex;align-items:center;gap:8px}
+
+  label{display:block;font-size:.78rem;font-weight:600;color:#3c4f52;margin:10px 0 5px}
+  input[type=text],input[type=url],textarea{
+    width:100%;padding:9px 12px;border:1.5px solid var(--line);border-radius:10px;
+    font-size:.88rem;background:#fffdf8;font-family:inherit;transition:.2s}
+  input:focus,textarea:focus{outline:none;border-color:var(--gold);
+    box-shadow:0 0 0 3px rgba(201,160,61,.15)}
+  textarea{resize:vertical;min-height:70px}
+
+  .list-item{border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px;
+             background:#fffdf8;position:relative}
+  .list-item .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .list-item .row.one{grid-template-columns:1fr}
+  .remove-btn{position:absolute;top:8px;right:8px;background:#fdecee;color:var(--red);
+              border:none;width:26px;height:26px;border-radius:50%;cursor:pointer;font-size:1rem;
+              line-height:1;transition:.2s}
+  .remove-btn:hover{background:var(--red);color:#fff;transform:rotate(90deg)}
+
+  .img-preview{width:100%;max-width:160px;border-radius:10px;margin-top:8px;
+               border:1px solid var(--line);display:block}
+  .upload-row{display:flex;gap:8px;align-items:center;margin-top:6px;flex-wrap:wrap}
+  .upload-row input[type=file]{font-size:.75rem}
+
+  .add-btn{background:var(--soft);color:var(--ink);border:1.5px dashed var(--line);
+           width:100%;padding:12px;border-radius:12px;cursor:pointer;font-weight:600;
+           font-size:.85rem;transition:.2s}
+  .add-btn:hover{background:#ece1cc;border-color:var(--gold)}
+
+  .toast{position:fixed;bottom:24px;right:24px;background:var(--ink);color:#fff;
+         padding:12px 20px;border-radius:12px;font-size:.85rem;opacity:0;
+         transform:translateY(20px);transition:.3s;pointer-events:none;z-index:100}
+  .toast.show{opacity:1;transform:none}
+  .toast.ok{background:#1a7a3a}
+  .toast.err{background:var(--red)}
+
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  @media(max-width:720px){.grid2{grid-template-columns:1fr}
+    .list-item .row{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<header>
+  <h1><span class="brand">Россия</span> · Админ-панель</h1>
+  <div class="header-actions">
+    <span class="status" id="status">Готово</span>
+    <a href="/" target="_blank" class="btn btn-ghost">👁 Открыть сайт</a>
+    <button class="btn btn-blue" id="saveBtn">💾 Сохранить всё</button>
+    <a href="/admin/logout" class="btn btn-ghost">Выйти</a>
+  </div>
+</header>
+
+<main>
+  <div class="tabs" id="tabs">
+    <button class="tab active" data-panel="hero">🚀 Hero</button>
+    <button class="tab" data-panel="about">📄 О России</button>
+    <button class="tab" data-panel="regions">🏔 Места</button>
+    <button class="tab" data-panel="cities">🌆 Города</button>
+    <button class="tab" data-panel="holiday">🎉 12 декабря</button>
+    <button class="tab" data-panel="facts">📊 Факты</button>
+  </div>
+
+  <!-- HERO -->
+  <section class="panel active" id="panel-hero">
+    <div class="card">
+      <h3>🚀 Главный блок</h3>
+      <label>Бейдж</label><input type="text" id="hero-badge">
+      <label>Заголовок</label><input type="text" id="hero-title">
+      <label>Подзаголовок (typewriter)</label><textarea id="hero-subtitle"></textarea>
+    </div>
+  </section>
+
+  <!-- ABOUT -->
+  <section class="panel" id="panel-about">
+    <div class="card">
+      <h3>📄 Абзацы секции «О России»</h3>
+      <div id="about-list"></div>
+      <button class="add-btn" id="about-add">+ Добавить абзац</button>
+    </div>
+  </section>
+
+  <!-- REGIONS -->
+  <section class="panel" id="panel-regions">
+    <div class="card">
+      <h3>🏔 Интересные места</h3>
+      <div id="regions-list"></div>
+      <button class="add-btn" id="regions-add">+ Добавить место</button>
+    </div>
+  </section>
+
+  <!-- CITIES -->
+  <section class="panel" id="panel-cities">
+    <div class="card">
+      <h3>🌆 Города (галерея)</h3>
+      <div id="cities-list"></div>
+      <button class="add-btn" id="cities-add">+ Добавить город</button>
+    </div>
+  </section>
+
+  <!-- HOLIDAY -->
+  <section class="panel" id="panel-holiday">
+    <div class="card">
+      <h3>🎉 День Конституции</h3>
+      <label>Заголовок</label><input type="text" id="holiday-title">
+      <label>Описание</label><textarea id="holiday-lead" style="min-height:90px"></textarea>
+      <h3 style="margin-top:20px">📌 Факты праздника</h3>
+      <div id="holiday-facts"></div>
+      <button class="add-btn" id="holiday-facts-add">+ Добавить факт</button>
+    </div>
+  </section>
+
+  <!-- FACTS -->
+  <section class="panel" id="panel-facts">
+    <div class="card">
+      <h3>📊 Факты о России</h3>
+      <div id="facts-list"></div>
+      <button class="add-btn" id="facts-add">+ Добавить факт</button>
+    </div>
+  </section>
+</main>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ================= СОСТОЯНИЕ ================= */
+let content = {};
+const $ = (id) => document.getElementById(id);
+const toast = (msg, type='ok') => {
+  const t = $('toast');
+  t.textContent = msg;
+  t.className = 'toast show ' + type;
+  clearTimeout(t._h);
+  t._h = setTimeout(() => t.className = 'toast', 2600);
+};
+const setStatus = (txt, cls='') => {
+  const s = $('status');
+  s.textContent = txt;
+  s.className = 'status ' + cls;
+};
+
+/* ================= ЗАГРУЗКА ================= */
+async function loadContent() {
+  setStatus('Загрузка…');
+  try {
+    const r = await fetch('/api/content');
+    content = await r.json();
+    renderAll();
+    setStatus('Загружено ✓', 'ok');
+  } catch (e) {
+    setStatus('Ошибка загрузки', 'err');
+    toast('Не удалось загрузить данные', 'err');
+  }
+}
+
+/* ================= РЕНДЕР ================= */
+function renderAll() {
+  // HERO
+  $('hero-badge').value    = content.hero?.badge || '';
+  $('hero-title').value    = content.hero?.title || '';
+  $('hero-subtitle').value = content.hero?.subtitle || '';
+
+  // ABOUT
+  renderAbout();
+  renderRegions();
+  renderCities();
+  renderHoliday();
+  renderFacts();
+}
+
+function renderAbout() {
+  const box = $('about-list');
+  box.innerHTML = '';
+  (content.about || []).forEach((txt, i) => {
+    const div = document.createElement('div');
+    div.className = 'list-item';
+    div.innerHTML = `
+      <button class="remove-btn" data-i="${i}">×</button>
+      <label>Абзац ${i+1}</label>
+      <textarea data-idx="${i}">${escapeHtml(txt)}</textarea>
+    `;
+    div.querySelector('textarea').addEventListener('input', e => {
+      content.about[i] = e.target.value;
+    });
+    div.querySelector('.remove-btn').addEventListener('click', () => {
+      content.about.splice(i,1); renderAbout();
+    });
+    box.appendChild(div);
+  });
+}
+
+function renderRegions() {
+  const box = $('regions-list');
+  box.innerHTML = '';
+  (content.regions || []).forEach((r, i) => {
+    const div = document.createElement('div');
+    div.className = 'list-item';
+    div.innerHTML = `
+      <button class="remove-btn" data-i="${i}">×</button>
+      <div class="row">
+        <div><label>Название</label><input type="text" data-f="name" value="${escapeAttr(r.name)}"></div>
+        <div><label>Изображение (URL)</label><input type="text" data-f="img" value="${escapeAttr(r.img)}"></div>
+      </div>
+      <label>Описание</label><textarea data-f="desc">${escapeHtml(r.desc)}</textarea>
+      <label>Теги (через запятую)</label>
+      <input type="text" data-f="tags" value="${escapeAttr((r.tags||[]).join(', '))}">
+      <div class="upload-row">
+        <input type="file" accept="image/*" data-upload="${i}">
+      </div>
+      <img class="img-preview" src="${escapeAttr(r.img || '')}" alt="" onerror="this.style.display='none'">
+    `;
+    div.querySelectorAll('[data-f]').forEach(el => {
+      el.addEventListener('input', e => {
+        const f = e.target.dataset.f;
+        if (f === 'tags') content.regions[i].tags = e.target.value.split(',').map(s=>s.trim()).filter(Boolean);
+        else content.regions[i][f] = e.target.value;
+        if (f === 'img') {
+          const img = div.querySelector('.img-preview');
+          img.src = e.target.value; img.style.display = '';
+        }
+      });
+    });
+    div.querySelector('.remove-btn').addEventListener('click', () => {
+      content.regions.splice(i,1); renderRegions();
+    });
+    div.querySelector('[data-upload]').addEventListener('change', async (e) => {
+      const file = e.target.files[0]; if (!file) return;
+      const url = await uploadFile(file);
+      if (url) {
+        content.regions[i].img = url;
+        div.querySelector('[data-f="img"]').value = url;
+        const img = div.querySelector('.img-preview');
+        img.src = url; img.style.display = '';
+        toast('Изображение загружено', 'ok');
+      }
+    });
+    box.appendChild(div);
+  });
+}
+
+function renderCities() {
+  const box = $('cities-list');
+  box.innerHTML = '';
+  (content.cities || []).forEach((c, i) => {
+    const div = document.createElement('div');
+    div.className = 'list-item';
+    div.innerHTML = `
+      <button class="remove-btn" data-i="${i}">×</button>
+      <div class="row">
+        <div><label>Название</label><input type="text" data-f="name" value="${escapeAttr(c.name)}"></div>
+        <div><label>Описание</label><input type="text" data-f="desc" value="${escapeAttr(c.desc)}"></div>
+      </div>
+      <label>Изображение</label>
+      <input type="text" data-f="img" value="${escapeAttr(c.img)}">
+      <div class="upload-row"><input type="file" accept="image/*" data-upload="${i}"></div>
+      <img class="img-preview" src="${escapeAttr(c.img || '')}" alt="" onerror="this.style.display='none'">
+    `;
+    div.querySelectorAll('[data-f]').forEach(el => {
+      el.addEventListener('input', e => {
+        content.cities[i][e.target.dataset.f] = e.target.value;
+        if (e.target.dataset.f === 'img') {
+          const img = div.querySelector('.img-preview');
+          img.src = e.target.value; img.style.display = '';
+        }
+      });
+    });
+    div.querySelector('.remove-btn').addEventListener('click', () => {
+      content.cities.splice(i,1); renderCities();
+    });
+    div.querySelector('[data-upload]').addEventListener('change', async (e) => {
+      const file = e.target.files[0]; if (!file) return;
+      const url = await uploadFile(file);
+      if (url) {
+        content.cities[i].img = url;
+        div.querySelector('[data-f="img"]').value = url;
+        const img = div.querySelector('.img-preview');
+        img.src = url; img.style.display = '';
+        toast('Изображение загружено', 'ok');
+      }
+    });
+    box.appendChild(div);
+  });
+}
+
+function renderHoliday() {
+  $('holiday-title').value = content.holiday?.title || '';
+  $('holiday-lead').value  = content.holiday?.lead || '';
+  const box = $('holiday-facts');
+  box.innerHTML = '';
+  (content.holiday?.facts || []).forEach((f, i) => {
+    const div = document.createElement('div');
+    div.className = 'list-item';
+    div.innerHTML = `
+      <button class="remove-btn" data-i="${i}">×</button>
+      <div class="row">
+        <div><label>Иконка</label><input type="text" data-f="icon" value="${escapeAttr(f.icon)}"></div>
+        <div><label>Заголовок</label><input type="text" data-f="strong" value="${escapeAttr(f.strong)}"></div>
+      </div>
+      <label>Подпись</label><input type="text" data-f="span" value="${escapeAttr(f.span)}">
+    `;
+    div.querySelectorAll('[data-f]').forEach(el => {
+      el.addEventListener('input', e => {
+        content.holiday.facts[i][e.target.dataset.f] = e.target.value;
+      });
+    });
+    div.querySelector('.remove-btn').addEventListener('click', () => {
+      content.holiday.facts.splice(i,1); renderHoliday();
+    });
+    box.appendChild(div);
+  });
+}
+
+function renderFacts() {
+  const box = $('facts-list');
+  box.innerHTML = '';
+  (content.facts || []).forEach((f, i) => {
+    const div = document.createElement('div');
+    div.className = 'list-item';
+    div.innerHTML = `
+      <button class="remove-btn" data-i="${i}">×</button>
+      <div class="row">
+        <div><label>Число (визуал)</label><input type="text" data-f="number" value="${escapeAttr(f.number)}"></div>
+        <div><label>Подпись</label><input type="text" data-f="label" value="${escapeAttr(f.label)}"></div>
+      </div>
+      <label>Подзаголовок</label><input type="text" data-f="sub" value="${escapeAttr(f.sub||'')}">
+      <div class="row">
+        <div><label>Значение счётчика</label><input type="number" data-f="count" value="${f.count ?? ''}"></div>
+        <div><label>Префикс / суффикс</label>
+          <div class="row" style="grid-template-columns:1fr 1fr">
+            <input type="text" data-f="prefix" value="${escapeAttr(f.prefix||'')}" placeholder="префикс">
+            <input type="text" data-f="suffix" value="${escapeAttr(f.suffix||'')}" placeholder="суффикс">
+          </div>
+        </div>
+      </div>
+    `;
+    div.querySelectorAll('[data-f]').forEach(el => {
+      el.addEventListener('input', e => {
+        const f2 = e.target.dataset.f;
+        let v = e.target.value;
+        if (f2 === 'count') v = v === '' ? undefined : parseInt(v,10);
+        content.facts[i][f2] = v;
+      });
+    });
+    div.querySelector('.remove-btn').addEventListener('click', () => {
+      content.facts.splice(i,1); renderFacts();
+    });
+    box.appendChild(div);
+  });
+}
+
+/* ================= СОХРАНЕНИЕ ================= */
+async function saveAll() {
+  // Сбор HERO
+  content.hero = {
+    badge: $('hero-badge').value,
+    title: $('hero-title').value,
+    subtitle: $('hero-subtitle').value
+  };
+  content.holiday.title = $('holiday-title').value;
+  content.holiday.lead  = $('holiday-lead').value;
+
+  setStatus('Сохранение…');
+  try {
+    const r = await fetch('/api/content', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify(content)
+    });
+    if (!r.ok) throw new Error();
+    setStatus('Сохранено ✓', 'ok');
+    toast('Изменения сохранены', 'ok');
+  } catch (e) {
+    setStatus('Ошибка сохранения', 'err');
+    toast('Не удалось сохранить', 'err');
+  }
+}
+
+/* ================= ЗАГРУЗКА ФАЙЛА ================= */
+async function uploadFile(file) {
+  const fd = new FormData();
+  fd.append('file', file);
+  try {
+    const r = await fetch('/api/upload', { method: 'POST', body: fd });
+    const data = await r.json();
+    if (data.ok) return data.url;
+    toast(data.error || 'Ошибка загрузки', 'err');
+  } catch (e) {
+    toast('Ошибка сети', 'err');
+  }
+  return null;
+}
+
+/* ================= УТИЛИТЫ ================= */
+const escapeHtml = (s='') => String(s).replace(/[&<>"']/g, m =>
+  ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+const escapeAttr = (s='') => escapeHtml(s);
+
+/* ================= СОБЫТИЯ ================= */
+document.querySelectorAll('.tab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+    tab.classList.add('active');
+    $('panel-' + tab.dataset.panel).classList.add('active');
+  });
+});
+
+$('saveBtn').addEventListener('click', saveAll);
+
+$('about-add').addEventListener('click', () => {
+  content.about = content.about || [];
+  content.about.push('');
+  renderAbout();
+});
+$('regions-add').addEventListener('click', () => {
+  content.regions = content.regions || [];
+  content.regions.push({ name:'Новое место', desc:'', img:'', tags:[] });
+  renderRegions();
+});
+$('cities-add').addEventListener('click', () => {
+  content.cities = content.cities || [];
+  content.cities.push({ name:'Новый город', desc:'', img:'' });
+  renderCities();
+});
+$('holiday-facts-add').addEventListener('click', () => {
+  content.holiday.facts = content.holiday.facts || [];
+  content.holiday.facts.push({ icon:'⭐', strong:'', span:'' });
+  renderHoliday();
+});
+$('facts-add').addEventListener('click', () => {
+  content.facts = content.facts || [];
+  content.facts.push({ number:'0', label:'', sub:'', count:0 });
+  renderFacts();
+});
+
+/* ================= СТАРТ ================= */
+loadContent();
+</script>
+</body>
+</html>
